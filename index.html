@@ -274,6 +274,14 @@ article.ev.ev-bad{border-left:4px solid var(--bad)}
 .co-chips{margin:8px 0}
 .co-rules{list-style:none;padding:0;margin:4px 0 8px} .co-r{padding:5px 9px;margin:4px 0;border-radius:6px;font-size:13.5px} .co-r span{font-weight:800;margin-right:4px}
 .co-r.good{background:var(--good-soft)} .co-r.good span{color:var(--good)} .co-r.bad{background:var(--bad-soft)} .co-r.bad span{color:var(--bad)} .co-r.mixed{background:var(--mixed-soft)}
+.sky2d svg .w2-bb text,.sky2d svg .w2-sb text{fill:#fff;font:800 13px system-ui,sans-serif;text-anchor:middle;dominant-baseline:middle}
+.sky2d svg .w2-sb text{font-size:12px}
+.sky2d svg .w2-bb rect,.sky2d svg .w2-sb rect{stroke:#070b18;stroke-width:1.5}
+.sky2d svg .w2-bb.g rect,.sky2d svg .w2-sb.g rect{fill:#1e7a46} .sky2d svg .w2-bb.m rect,.sky2d svg .w2-sb.m rect{fill:#5a6488} .sky2d svg .w2-bb.b rect,.sky2d svg .w2-sb.b rect{fill:#b3261e}
+.chartbox svg .tstr-p text,.chartbox svg .tstr-h text{font-size:8.5px;font-weight:800;fill:#fff;font-family:var(--body)}
+.chartbox svg .tstr-p.g rect,.chartbox svg .tstr-h.g rect{fill:#1e7a46} .chartbox svg .tstr-p.m rect,.chartbox svg .tstr-h.m rect{fill:#6b7390} .chartbox svg .tstr-p.b rect,.chartbox svg .tstr-h.b rect{fill:#b3261e}
+.tstr-key{display:none;font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.5} body.tstr-on .tstr-key{display:block}
+.tk{display:inline-block;padding:0 7px;border-radius:999px;color:#fff;font-weight:700;font-size:11px;margin-left:4px} .tk.g{background:#1e7a46} .tk.m{background:#6b7390} .tk.b{background:#b3261e}
 .aspguide{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 .ag-rules{font-size:13.5px} .ag-rules ul{margin:4px 0 6px 18px;padding:0}
 .ag-pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0} .ag-pick span{font-size:12.5px;color:var(--muted);margin-right:2px}
@@ -686,7 +694,7 @@ footer{margin-top:42px;padding-top:16px;border-top:1px solid var(--line);font-si
         <div class="togs">
           <div class="seg" role="group" aria-label="Count houses from"><button type="button" data-nref="lagna" aria-pressed="true">From lagna</button><button type="button" data-nref="moon" aria-pressed="false">From Moon</button></div>
           <button type="button" class="asptoggle" data-bigchart title="Show this chart large">⤢ Enlarge</button>
-          <button type="button" class="asptoggle" data-trel aria-pressed="false" title="Show whether each moving planet sits in a friend's, neutral or enemy's sign">Friends &amp; enemies</button><button type="button" class="asptoggle" data-teff aria-pressed="false" title="Good or bad planet for your lagna x comfortable or uncomfortable sign it is moving through">Planet effect</button>
+          <button type="button" class="asptoggle" data-trel aria-pressed="false" title="Show whether each moving planet sits in a friend's, neutral or enemy's sign">Friends &amp; enemies</button><button type="button" class="asptoggle" data-teff aria-pressed="false" title="Good or bad planet for your lagna x comfortable or uncomfortable sign it is moving through">Planet effect</button><button type="button" class="asptoggle" data-tstr aria-pressed="false" title="Shadbala of the moving planets today, and the Bhava bala of your houses">Strength</button>
           <button type="button" class="asptoggle" data-taspt aria-pressed="false" title="Show every full aspect of the planets now">Aspects</button>
           <button type="button" class="asptoggle" data-tiptoggle aria-pressed="true" title="Show or hide the details box when you hover over or tap a house">Tooltips</button>
         </div>
@@ -694,6 +702,7 @@ footer{margin-top:42px;padding-top:16px;border-top:1px solid var(--line);font-si
       <div class="chartbox" id="nowbox"></div>
       <div class="rel-key trel-key" id="nowrelkey"></div>
       <div class="rel-key teff-key" id="noweffkey"></div>
+      <div class="tstr-key" id="nowstrkey"></div>
       <p class="hint" style="margin-top:8px">Where the planets are today. Grey n: marks your natal planets. Aspects shows every full aspect of the transiting planets as an arrow. Hover over or tap a house for the transit result and any transit over your natal planets. <a href="#" id="nowmore">Transit details and other dates →</a></p>
     </div>
     <div class="facts">
@@ -3054,6 +3063,22 @@ document.addEventListener('change', e => { const inp = e.target.closest('[data-p
       profSave(L); renderProfiles(); alert(`${n} profile${n === 1 ? '' : 's'} imported.`); } catch (err) { alert('That file is not a profiles backup.'); } inp.value = ''; };
   r.readAsText(inp.files[0]); });
 
+// ---------- Strength layer on the transit charts: today's Shadbala of each moving planet + your houses' Bhava bala ----------
+let tStrOn = store.get('jk-tstr') === true;
+const TSB = new Map();
+function transitShadbala(date) {
+  const d = date || new Date(), key = d.toISOString().slice(0, 10);
+  if (!TSB.has(key)) { if (TSB.size > 60) TSB.clear(); const K = J.computeChart({utcMs: Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 6, 30), lat: C.lat, lon: C.lon, yearDays: C.yearDays}); TSB.set(key, J.shadbala(K)); }
+  return TSB.get(key);
+}
+const TSTR_KEY = () => `<b>Strength layer.</b> <b>Shadbala</b> (“six-fold strength”) beside each moving planet: how strong it is <b>today</b>, against the minimum it needs (1.00× or more = able to deliver; below = results come with effort). <b>Bhava bala</b> (“house strength”) in each house: <b>your birth chart’s</b> strength for that area of life and its rank out of 12, since the houses are yours. <span class="tk g">strong</span> <span class="tk m">adequate / middle</span> <span class="tk b">weak</span>`;
+function applyTStr() {
+  document.querySelectorAll('[data-tstr]').forEach(x => x.setAttribute('aria-pressed', tStrOn)); document.body.classList.toggle('tstr-on', tStrOn);
+  const k = $('#nowstrkey'); if (k && !k.innerHTML) k.innerHTML = TSTR_KEY();
+}
+document.addEventListener('click', e => { if (!e.target.closest('[data-tstr]')) return; tStrOn = !tStrOn; store.set('jk-tstr', tStrOn); applyTStr();
+  try { renderNow(); } catch (err) {} if (tab === 'transits') try { renderTransitChart(); } catch (err) {} });
+
 let tipsOn = true;
 function setTips(on) { tipsOn = on; store.set('jk-tips', on); document.querySelectorAll('[data-tiptoggle]').forEach(x => x.setAttribute('aria-pressed', on)); if (!on) document.querySelectorAll('.charttip').forEach(t => t.hidden = true); }
 document.addEventListener('click', e => { const b = e.target.closest('[data-tiptoggle]'); if (b) setTips(!tipsOn); });
@@ -3108,13 +3133,17 @@ function transitSVG(T, date, idp) {
       g += `<text x="${x+S-6}" y="${y+S-7}" text-anchor="end" font-size="10" font-weight="700" fill="var(--indigo)" font-family="var(--body)" opacity=".8">H${h}</text>`;
       if (s === C.lagna) g += `<text x="${x+S-6}" y="${y+14}" text-anchor="end" font-size="10" font-weight="700" fill="var(--accent)" font-family="var(--body)">Asc</text>`;
       else if (s === C.P.Moon.sign) g += `<text x="${x+S-6}" y="${y+14}" text-anchor="end" font-size="10" font-weight="700" fill="var(--accent)" font-family="var(--body)">Moon</text>`;
-      const items = trIn(s), two = items.length > 3;
+      if (tStrOn) { const B = bhavaBala(C).find(r => r.sg === s), cls = B.rank <= 4 ? 'g' : B.rank <= 8 ? 'm' : 'b';
+        g += `<g class="tstr-h ${cls}" pointer-events="none"><title>Bhava bala of your ${J.ORD(B.h)} house (${HOUSE_SHORT[B.h]}): ${B.rupas.toFixed(2)} rupas, rank ${B.rank} of 12</title><rect x="${x + S - 30}" y="${y + S - 33}" width="25" height="13" rx="6.5"/><text x="${x + S - 17.5}" y="${y + S - 23.6}" text-anchor="middle">#${B.rank}</text></g>`; }
+      const items = trIn(s), two = items.length > 3, TSBd = tStrOn ? transitShadbala(date) : null;
       items.forEach((b, i) => {
         const col = two ? i % 2 : 0, row = two ? Math.floor(i/2) : i;
         const tx = two ? x + 8 + col*46 : x + 10, ty = y + 31 + row*(two ? 14 : 16);
         g += `<text x="${tx}" y="${ty}" font-size="${two ? 12 : 13}" fill="var(--ink)" font-weight="600" font-family="var(--mono)">${tok(b)}${two ? '' : `<tspan font-size="0.78em" fill="var(--muted)" font-weight="400"> ${Math.floor(T[b].deg)}°</tspan>`}</text>`;
         if (tRelOn || tEffOn) { const r = trRel(b, T), c = tEffOn ? [...tEffOf(b, T).slice(0, 2), tEffOf(b, T)[2] + ' (' + (REL_CAT[r] || [0, 0, r])[2] + ')'] : (REL_CAT[r] || ['N', 'rn', r]), bx = two ? tx + 33 : x + S - 26, w = c[0].length > 2 ? 22 : c[0].length > 1 ? 18 : 13;
           g += `<g class="relsvg ${c[1]}" pointer-events="none"><title>${b} in ${J.SIGNS[T[b].sign]}: ${c[2]}</title><rect x="${bx}" y="${ty - 10}" width="${w}" height="12" rx="6"/><text x="${bx + w/2}" y="${ty - 1}" text-anchor="middle">${c[0]}</text></g>`; }
+        if (TSBd && TSBd[b] && !(two && (tRelOn || tEffOn))) { const r = TSBd[b].ratio, cls = r >= 1.25 ? 'g' : r >= 0.995 ? 'm' : 'b', bx = two ? tx + 33 : x + S - ((tRelOn || tEffOn) ? 56 : 32);
+          g += `<g class="tstr-p ${cls}" pointer-events="none"><title>Shadbala of ${b} today: ${TSBd[b].rupas.toFixed(2)} rupas, ${r.toFixed(2)}× its minimum of ${TSBd[b].min}</title><rect x="${bx}" y="${ty - 10}" width="28" height="12" rx="6"/><text x="${bx + 14}" y="${ty - 1}" text-anchor="middle">${r.toFixed(1)}×</text></g>`; }
         pos[b] = [tx + (two ? 10 : 12), ty - 4.5];
       });
       target[s] = [x + 50, y + 62];
@@ -3576,7 +3605,7 @@ const LESSONS = [
       <tr class="hg-d ${cls}"><td></td><td colspan="5"><div class="hg-dg">
         <div><span class="hg-k">Reading</span>${houseReadingLine(h)}</div>
         <div><span class="hg-k">People · Body</span>${HOUSE_PEOPLE[h]} · <i>${HOUSE_BODY[h]}</i></div>
-        <div><span class="hg-k">Karaka · Strength</span>Natural karaka ${lnPl(J.HOUSE_KARAKA[h])} · App verdict: <span class="chip ${HT[h - 1].tone}">${HT[h - 1].verdict}</span></div>
+        <div><span class="hg-k">Karaka · Strength</span>Natural karaka ${lnPl(J.HOUSE_KARAKA[h])} · App verdict: <span class="chip ${HT[h - 1].tone}">${HT[h - 1].verdict}</span> · Bhava bala ${(b => `<b>${b.rupas.toFixed(2)}</b> rupas, rank ${b.rank} of 12`)(bhavaBala(C)[h - 1])}</div>
         <div><span class="hg-k">When it activates</span>${lordPeriodsLine(lord)}</div>
       </div></td></tr>`; }).join('')}
   </tbody></table></div>
@@ -4130,7 +4159,7 @@ function wireLearn() {
 }
 
 // ---------- 3D sky: the zodiac wheel with signs, 27 nakshatras, houses, birth planets and moving transits (three.js, loaded on first use) ----------
-const SKY = {chart2d: 'd1', mode: (() => { try { return localStorage.getItem('jk-skymode') || '2d'; } catch (err) { return '2d'; } })(), raf: 0, renderer: null, off: 0, play: false, step: '7', show: {natal: true, transit: true, naks: true, asp: true, rel: (() => { try { return JSON.parse(localStorage.getItem('jk-skyrel')) === true; } catch (e) { return false; } })(), eff: (() => { try { return JSON.parse(localStorage.getItem('jk-skyeff')) === true; } catch (e) { return false; } })()}};
+const SKY = {chart2d: 'd1', mode: (() => { try { return localStorage.getItem('jk-skymode') || '2d'; } catch (err) { return '2d'; } })(), raf: 0, renderer: null, off: 0, play: false, step: '7', show: {natal: true, transit: true, naks: true, asp: true, rel: (() => { try { return JSON.parse(localStorage.getItem('jk-skyrel')) === true; } catch (e) { return false; } })(), eff: (() => { try { return JSON.parse(localStorage.getItem('jk-skyeff')) === true; } catch (e) { return false; } })(), bb: (() => { try { return JSON.parse(localStorage.getItem('jk-skybb')) === true; } catch (e) { return false; } })()}};
 // Navagraha mandala tradition: each graha has its own shape (pitha) and colour
 const SKY_COL = {Sun: '#F2552C', Moon: '#F2F3F7', Mars: '#D7263D', Mercury: '#2FB560', Jupiter: '#F7C531', Venus: '#FFF1D6', Saturn: '#4C63D9', Rahu: '#8E889E', Ketu: '#E08A3C'};
 const SKY_SHAPE = {Sun: 'Sun', Moon: 'crescent Moon', Mars: 'sword', Mercury: 'brain', Jupiter: 'praying hands', Venus: 'car', Saturn: 'crow', Rahu: 'bodiless head', Ketu: 'headless body'};
@@ -5211,6 +5240,19 @@ function plNakTablePage(b) {
 }
 document.addEventListener('click', e => { const x = e.target.closest && e.target.closest('[data-plnaktab]'); if (x) { e.preventDefault(); plNakTablePage(x.dataset.plnaktab); } });
 // the effects panel: every planet in its nakshatra on the date shown
+
+function skyStrengthHTML() {
+  if (!SKY.show.bb) return '';
+  const S = C._sb || (C._sb = J.shadbala(C)), B = bhavaBala(C), rk = J.SEVEN.slice().sort((a, b) => S[b].ratio - S[a].ratio);
+  const hs = B.slice().sort((a, b) => a.rank - b.rank);
+  return `<div class="sky-ih">Strength <span>(birth chart)</span></div>
+   <div class="sky-hm"><b>Shadbala</b> (“six-fold strength”) measures how strong each <b>planet</b> is: its position, direction, time of birth, motion, natural power and the aspects on it. The number beside each birth planet is its strength against the minimum it needs: <b>1.00×</b> or more means it can deliver what it promises; below 1.00× it gives results only with effort.</div>
+   <div class="sky-hm"><b>Bhava bala</b> (“house strength”) measures how strong each <b>house</b>, each area of life, is: its lord’s Shadbala, its direction, and the aspects and planets on it. The label in each house shows its strength in rupas and its rank out of 12: a strong house gives its matters readily, a weak one needs effort and good periods.</div>
+   <ul class="sky-ing"><li><b>Planets, strongest first:</b> ${rk.map(b => `<b style="color:${SKY_COL[b]}">${b}</b> ${S[b].ratio.toFixed(2)}×`).join(' · ')}</li>
+   <li><b>Strongest houses:</b> ${hs.slice(0, 3).map(r => `${J.ORD(r.h)} (${esc(HOUSE_SHORT[r.h])})`).join(', ')}</li>
+   <li><b>Weakest houses:</b> ${hs.slice(-3).reverse().map(r => `${J.ORD(r.h)} (${esc(HOUSE_SHORT[r.h])})`).join(', ')}</li></ul>
+   <div class="sky-hm">Full tables: Chart details tab or Advanced → Shadbala &amp; Bhava bala. Simplified classical method; traditional, untested.</div>`;
+}
 function skyPlNakNowHTML(T) {
   return `<div class="sky-ih">Planets in their nakshatras <span>(key effects)</span></div><ul class="sky-ing">${J.PL.map(b => { const n = T[b].nak, f = plNakFx(b, n);
     return `<li><b style="color:${SKY_COL[b]}">${b}</b> in <button type="button" class="sky-ylink" data-plnak="${b}|${n}">${J.NAKS[n][0]}</button> (pada ${T[b].pada}) <span class="fx-r ${f.rate[1]}">${f.rate[0]}</span> ${esc(f.text)} <button type="button" class="sky-ylink sky-tl" data-plnaktab="${b}">all 27 ›</button></li>`; }).join('')}</ul>`;
@@ -5614,7 +5656,8 @@ function sky2D(T) {
       <path d="${seg(110, 240, a0, a1)}" fill="transparent" stroke="#9aa6c8" stroke-opacity=".25" ${d9 ? '' : `data-h2="${h}" class="w2-hit"`}><title>${J.ORD(h)} house${d9 ? (dv === 'd9' ? ' of the navamsa' : ' of the career chart') : ': click for its page'}</title></path>
       ${(() => { const [wx, wy] = P(m, 178); return wmMark(sg, wx, wy, 96, true, (wx + 550)/1100); })()}
       <text x="${f(sx)}" y="${f(sy)}" transform="rotate(${f(rot(m))} ${f(sx)} ${f(sy)})" class="w2-sg">${J.SIGNS[sg]}</text>
-      <text x="${f(hx)}" y="${f(hy)}" class="w2-h${h === 1 ? ' w2-h1' : ''}">${h}</text>`; }
+      <text x="${f(hx)}" y="${f(hy)}" class="w2-h${h === 1 ? ' w2-h1' : ''}">${h}</text>${SKY.show.bb && dv === 'd1' ? (() => { const B = bhavaBala(C)[h - 1], [bx, by] = P(m, 156), cls = B.rank <= 4 ? 'g' : B.rank <= 8 ? 'm' : 'b';
+        return `<g class="w2-bb ${cls}" pointer-events="none"><title>Bhava bala of house ${h} (${HOUSE_SHORT[h]}): ${B.rupas.toFixed(2)} rupas, rank ${B.rank} of 12</title><rect x="${f(bx - 34)}" y="${f(by - 12)}" width="68" height="24" rx="12"/><text x="${f(bx)}" y="${f(by + 1)}">${B.rupas.toFixed(1)} · #${B.rank}</text></g>`; })() : ''}`; }
   { const [lx, ly] = P(L0, 302); o += `<line x1="0" y1="0" x2="${f(lx)}" y2="${f(ly)}" stroke="#FFD27A" stroke-width="2"/>`; }
   // planets: birth inside, transits outside, stacked when close together
   const stack = (Pos, base, step) => { const ord = J.PL.slice().sort((a, b) => Pos[a].lon - Pos[b].lon), lv = {};
@@ -5628,7 +5671,8 @@ function sky2D(T) {
     const c = SKY.show.eff ? (e => [e[0], e[1], `${e[2]} (${rc[2]})`])(effFor(b, r, natal ? (sg - (dv === 'd9' ? C.L.d9 : dv === 'd10' ? C.L.d10 : C.lagna) + 12) % 12 + 1 : 0)) : rc, w = c[0].length > 2 ? 34 : c[0].length > 1 ? 28 : 20;
     return `<g class="relsvg ${c[1]}" pointer-events="none"><title>${natal ? 'Birth' : 'Transit'} ${b} in ${J.SIGNS[sg]}: ${c[2]}</title><rect x="${f(x + 10)}" y="${f(y + 8)}" width="${w}" height="17" rx="8.5" stroke="#070b18" stroke-width="1.5"/><text x="${f(x + 10 + w/2)}" y="${f(y + 21)}" text-anchor="middle">${c[0]}</text></g>`; };
   if (SKY.show.natal) for (const b of J.PL) { const [x, y] = P(NP[b].lon, rn(b));
-    o += `<image href="${skyIconURL(b)}" x="${f(x - 22)}" y="${f(y - 22)}" width="44" height="44" data-pl2="${b}" class="w2-hit"><title>Birth ${b}: ${J.SIGNS[C.P[b].sign]} ${J.fmtDeg(C.P[b].deg)}, ${J.NAKS[C.P[b].nak][0]} · D9 ${J.SIGNS[C.P[b].d9]} · D10 ${J.SIGNS[C.P[b].d10]} [${plNakFx(b, C.P[b].nak).rate[0]}]: ${plNakFx(b, C.P[b].nak).text}</title></image>${relTag(b, x, y, true, NP[b].lon)}`; }
+    o += `<image href="${skyIconURL(b)}" x="${f(x - 22)}" y="${f(y - 22)}" width="44" height="44" data-pl2="${b}" class="w2-hit"><title>Birth ${b}: ${J.SIGNS[C.P[b].sign]} ${J.fmtDeg(C.P[b].deg)}, ${J.NAKS[C.P[b].nak][0]} · D9 ${J.SIGNS[C.P[b].d9]} · D10 ${J.SIGNS[C.P[b].d10]} [${plNakFx(b, C.P[b].nak).rate[0]}]: ${plNakFx(b, C.P[b].nak).text}</title></image>${relTag(b, x, y, true, NP[b].lon)}${SKY.show.bb && dv === 'd1' && J.SEVEN.includes(b) ? (() => { const S = (C._sb || (C._sb = J.shadbala(C)))[b], cls = S.ratio >= 1.25 ? 'g' : S.ratio >= 0.995 ? 'm' : 'b';
+      return `<g class="w2-sb ${cls}" pointer-events="none"><title>Shadbala of birth ${b}: ${S.rupas.toFixed(2)} rupas, ${S.ratio.toFixed(2)}× its minimum of ${S.min}</title><rect x="${f(x - 52)}" y="${f(y - 30)}" width="42" height="17" rx="8.5"/><text x="${f(x - 31)}" y="${f(y - 17.5)}">${S.ratio.toFixed(2)}×</text></g>`; })() : ''}`; }
   // spread transit icons so close planets never overlap: group neighbours closer than 6.5° and fan each group out evenly
   const spread = (() => { const gap = 6.5, ord = J.PL.slice().sort((x, y) => TT[x].lon - TT[y].lon);
     // start the circle at the widest empty gap so no group wraps across 0°
@@ -5670,6 +5714,7 @@ function tSky3D() {
     <label class="sky-chk"><input type="checkbox" data-sky="transit" ${SKY.show.transit ? 'checked' : ''}> Transits</label>
     <label class="sky-chk" title="2D wheel: badges showing whether each planet sits in a friend's, neutral or enemy's sign"><input type="checkbox" data-sky="rel" ${SKY.show.rel ? 'checked' : ''}> Friends &amp; enemies</label>
     <label class="sky-chk" title="2D wheel: good or bad planet for your lagna x comfort of its sign"><input type="checkbox" data-sky="eff" ${SKY.show.eff ? 'checked' : ''}> Planet effect</label>
+    <label class="sky-chk" title="2D wheel: Shadbala (planet strength) beside each birth planet and Bhava bala (house strength) in each house"><input type="checkbox" data-sky="bb" ${SKY.show.bb ? 'checked' : ''}> Strength</label>
     <label class="sky-chk"><input type="checkbox" data-sky="naks" ${SKY.show.naks ? 'checked' : ''}> Nakshatras</label>
     <label class="sky-chk"><input type="checkbox" data-sky="asp" ${SKY.show.asp ? 'checked' : ''}> Aspects</label>
     <span class="sky-sp"></span>
@@ -5779,6 +5824,7 @@ function skyInfo(d, T, R) {
    <div class="sky-irow">Tithi: <button type="button" class="sky-ylink" data-tithip="${tithiOf(d)}">${tithiName(tithiOf(d))}</button> <span class="muted">· your birth tithi:</span> <button type="button" class="sky-ylink sky-tl" data-tithip="${tithiOf(C.date)}">${tithiName(tithiOf(C.date))}</button></div>
    ${skyDasaHTML(d, T)}
    ${skyResultsHTML(d, T)}
+   ${skyStrengthHTML()}
    ${skyPlNakNowHTML(T)}
    ${sat ? `<div class="sky-irow sky-sat">${sat}</div>` : ''}
    ${hits.length ? `<div class="sky-ih">Over your birth planets</div><ul>${hits.join('')}</ul>` : ''}
@@ -5821,7 +5867,7 @@ function initSky3D() {
     return T;
   };
   rows();
-  $('#pane').querySelectorAll('[data-sky]').forEach(c => c.addEventListener('change', () => { SKY.show[c.dataset.sky] = c.checked; if (SKY.mode === '2d' && !['rel', 'eff'].includes(c.dataset.sky)) { if (SKY.apply) SKY.apply(); skyApplyMode(); return; } if (c.dataset.sky === 'rel' || c.dataset.sky === 'eff') { store.set(c.dataset.sky === 'rel' ? 'jk-skyrel' : 'jk-skyeff', c.checked); if (SKY.mode !== '2d') { SKY.mode = '2d'; try { localStorage.setItem('jk-skymode', '2d'); } catch (e) {} } skyApplyMode(); return; } if (SKY.apply) SKY.apply(); }));
+  $('#pane').querySelectorAll('[data-sky]').forEach(c => c.addEventListener('change', () => { SKY.show[c.dataset.sky] = c.checked; if (SKY.mode === '2d' && !['rel', 'eff', 'bb'].includes(c.dataset.sky)) { if (SKY.apply) SKY.apply(); skyApplyMode(); return; } if (['rel', 'eff', 'bb'].includes(c.dataset.sky)) { store.set({rel: 'jk-skyrel', eff: 'jk-skyeff', bb: 'jk-skybb'}[c.dataset.sky], c.checked); if (SKY.mode !== '2d') { SKY.mode = '2d'; try { localStorage.setItem('jk-skymode', '2d'); } catch (e) {} } skyApplyMode(); if (c.dataset.sky === 'bb') { try { const d = new Date(Date.now() + SKY.off*864e5), T = J.transitPositions(d), R = {}; J.transits(C, d).forEach(x => R[x.planet] = x); skyInfo(d, T, R); } catch (err) {} } return; } if (SKY.apply) SKY.apply(); }));
   const range = $('#skyRange');
   range.addEventListener('input', () => { SKY.off = +range.value; const T = rows(); if (SKY.moveT) SKY.moveT(T); });
   $('#skyToday').addEventListener('click', () => { SKY.off = 0; range.value = 0; const T = rows(); if (SKY.moveT) SKY.moveT(T); });
@@ -6798,10 +6844,11 @@ function tTransits() {
     <div class="chartcard">
       <div class="chartctl">
         <div class="tdatebox"><label for="tdate" class="eyebrow">Date</label><input type="date" id="tdate"><button type="button" class="asptoggle" id="ttoday">Today</button></div>
-        <div class="togs"><button type="button" class="asptoggle" data-trel aria-pressed="false" title="Show whether each moving planet sits in a friend's, neutral or enemy's sign">Friends &amp; enemies</button><button type="button" class="asptoggle" data-teff aria-pressed="false" title="Good or bad planet for your lagna x comfortable or uncomfortable sign it is moving through">Planet effect</button><button type="button" class="asptoggle" id="tasptoggle" aria-pressed="false" title="Show every full aspect of the transiting planets">Aspects</button><button type="button" class="asptoggle" data-tiptoggle aria-pressed="${tipsOn}" title="Show or hide the details box when you hover over or tap a house">Tooltips</button></div>
+        <div class="togs"><button type="button" class="asptoggle" data-trel aria-pressed="false" title="Show whether each moving planet sits in a friend's, neutral or enemy's sign">Friends &amp; enemies</button><button type="button" class="asptoggle" data-teff aria-pressed="false" title="Good or bad planet for your lagna x comfortable or uncomfortable sign it is moving through">Planet effect</button><button type="button" class="asptoggle" data-tstr aria-pressed="false" title="Shadbala of the moving planets today, and the Bhava bala of your houses">Strength</button><button type="button" class="asptoggle" id="tasptoggle" aria-pressed="false" title="Show every full aspect of the transiting planets">Aspects</button><button type="button" class="asptoggle" data-tiptoggle aria-pressed="${tipsOn}" title="Show or hide the details box when you hover over or tap a house">Tooltips</button></div>
         <div class="seg" role="group" aria-label="Count houses from"><button type="button" data-tref="lagna" aria-pressed="true">From lagna</button><button type="button" data-tref="moon" aria-pressed="false">From Moon</button></div>
       </div>
       <div class="chartbox" id="tchartbox"></div>
+      <div class="tstr-key">${TSTR_KEY()}</div>
       <div class="rel-key teff-key">${['gc', 'gn', 'gu', 'nc', 'nn', 'nu', 'mc', 'mn', 'mu', 'dc', 'du', 'dy'].map(k => `<span><span class="relb ${EFF[k][1]}">${EFF[k][0]}</span> ${EFF[k][2]}</span>`).join('')}</div><div class="rel-key trel-key">${['exalted', 'own', 'friendly', 'neutral', 'inimical', 'debilitated'].map(r => `<span>${relBadge(r)} ${REL_CAT[r][2]}</span>`).join('')}</div>
       <p class="hint" style="margin-top:8px">Hover over or tap a house for the transit details and the book's result, and to highlight the aspects landing on it. Turn Tooltips off to see the arrows unobstructed. R = retrograde. The outlined box is the house you count from.</p>
     </div>
@@ -7166,7 +7213,7 @@ function nakTables() {
 // ---------- Advanced tab: Shadbala, more vargas, KP, Yogini & Chara dasa, Varshaphal, birth-time check ----------
 const ADV = {sec: 'shadbala', varga: 'd9', age: null, win: 20, step: 2};
 const AYAN_NAME = {lahiri: 'Lahiri (Chitrapaksha)', kp: 'Krishnamurti (KP)', raman: 'B.V. Raman'};
-const ADV_SECS = [['shadbala', 'Shadbala'], ['vargas', 'Divisional charts'], ['kp', 'KP sub-lords'], ['dasa2', 'Yogini & Chara dasa'], ['varsha', 'Annual chart'], ['rectify', 'Birth-time check']];
+const ADV_SECS = [['shadbala', 'Shadbala & Bhava bala'], ['vargas', 'Divisional charts'], ['kp', 'KP sub-lords'], ['dasa2', 'Yogini & Chara dasa'], ['varsha', 'Annual chart'], ['rectify', 'Birth-time check']];
 const advDate = d => d.toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'});
 const advLocal = d => { const tz = C.inp ? C.inp.tz : 5.5; const x = new Date(d.getTime() + tz*3600e3); return x.toLocaleString('en-GB', {timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'}); };
 const vDig = (b, s) => J.EXALT[b][0] === s ? 'exalted' : (J.EXALT[b][0] + 6) % 12 === s ? 'debilitated' : J.OWN[b].includes(s) ? 'own sign' : '';
@@ -7197,6 +7244,46 @@ function wireAdvanced() {
 }
 
 // ---- 5. Shadbala
+
+// ---------- Bhava bala: strength of each house (BPHS ch.27, simplified) ----------
+// sign types for bhava dig bala: human signs strong in the 1st, water signs in the 4th, Scorpio in the 7th, four-footed signs in the 10th
+function bhavaSignType(lon) { const s = Math.floor(lon/30), d = lon % 30;
+  if ([2, 5, 6, 10].includes(s) || (s === 8 && d < 15)) return 'nara';
+  if ([0, 1, 4].includes(s) || (s === 8 && d >= 15) || (s === 9 && d < 15)) return 'chatushpada';
+  if ([3, 11].includes(s) || (s === 9 && d >= 15)) return 'jala';
+  return 'keeta'; }
+const BHAVA_TYPE = {nara: ['human sign', 1], chatushpada: ['four-footed sign', 10], jala: ['water sign', 4], keeta: ['Scorpio (insect sign)', 7]};
+function bhavaBala(C) {
+  if (C._bb) return C._bb;
+  const SB = C._sb || (C._sb = J.shadbala(C)), out = [];
+  for (let h = 1; h <= 12; h++) {
+    const sg = (C.lagna + h - 1) % 12, mid = sg*30 + C.L.deg, lord = J.SIGN_LORD[sg];
+    const lordB = SB[lord] ? SB[lord].total : 0;
+    const ty = bhavaSignType(mid), strongH = BHAVA_TYPE[ty][1], dist = Math.min((h - strongH + 12) % 12, (strongH - h + 12) % 12), dig = (6 - dist)*10;
+    let dr = 0; const asp = [];
+    for (const b of (C.grahaAspects[sg] || [])) { const ben = C.natBenefic(b), v = (b === 'Jupiter' || (b === 'Mercury' && ben)) ? 60 : ben ? 15 : -15; dr += v; asp.push([b, v]); }
+    let occ = 0; const occL = J.PL.filter(b => C.P[b].sign === sg);
+    for (const b of occL) occ += ['Rahu', 'Ketu'].includes(b) ? -10 : C.natBenefic(b) ? 15 : -15;
+    const total = lordB + dig + dr + occ;
+    out.push({h, sg, lord, lordB, ty, dig, dr, asp, occ, occL, total, rupas: total/60});
+  }
+  const ranked = out.slice().sort((a, b) => b.total - a.total); ranked.forEach((r, i) => r.rank = i + 1);
+  return C._bb = out;
+}
+function bhavaBalaHTML() {
+  const B = bhavaBala(C), max = Math.max(...B.map(r => r.rupas)), r2 = x => (x/60).toFixed(2);
+  const lvl = r => r.rank <= 4 ? ['strong', 'good'] : r.rank <= 8 ? ['medium', 'ok'] : ['weak', 'bad'];
+  const rows = B.map(r => { const l = lvl(r);
+    return `<tr class="${l[1] === 'good' ? 'pr-row-good' : l[1] === 'bad' ? 'pr-row-bad' : ''}"><td><b>${r.h}</b> <small class="muted">${esc(HOUSE_SHORT[r.h])}</small></td><td>${J.SIGNS[r.sg]}</td><td class="mono">${r2(r.lordB)} <small class="muted">(${r.lord})</small></td><td class="mono">${r2(r.dig)}</td><td class="mono">${r2(r.dr)}${r.asp.length ? `<br><small class="muted">${r.asp.map(([b, v]) => b.slice(0, 2) + (v > 0 ? '+' : '−')).join(' ')}</small>` : ''}</td><td class="mono">${r2(r.occ)}${r.occL.length ? `<br><small class="muted">${r.occL.map(b => b.slice(0, 2)).join(' ')}</small>` : ''}</td>
+      <td class="mono"><b>${r.rupas.toFixed(2)}</b></td><td><div class="sbbar"><i class="${l[1] === 'bad' ? 'lo' : 'ok'}" style="width:${(r.rupas/max*100).toFixed(0)}%"></i></div></td><td>${r.rank}</td><td>${chip(l[0], l[1])}</td></tr>`; }).join('');
+  const top = B.filter(r => r.rank <= 3).sort((a, b) => a.rank - b.rank), low = B.filter(r => r.rank >= 10).sort((a, b) => b.rank - a.rank);
+  return `<div class="section"><h3>Bhava bala: strength of each house</h3>
+   <p>Shadbala measures the <b>planets</b>; Bhava bala measures the <b>houses</b>, the areas of life. A strong house gives its matters readily; a weak one needs effort and good periods to deliver.</p>
+   <div class="tablewrap"><table><thead><tr><th>House</th><th>Sign</th><th>Lord’s strength<br><small>(its Shadbala)</small> </th><th>Direction<br><small>(dig)</small> </th><th>Aspects<br><small>(drishti)</small> </th><th>Occupants</th><th>Total<br><small>rupas</small> </th><th></th><th>Rank</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+   <p><b>Strongest houses:</b> ${top.map(r => `${J.ORD(r.h)} (${HOUSE_SHORT[r.h]})`).join(', ')}. <b>Weakest:</b> ${low.map(r => `${J.ORD(r.h)} (${HOUSE_SHORT[r.h]})`).join(', ')}.</p>
+   <p class="note">Simplified BPHS method: the house lord’s Shadbala; directional strength by the sign type at the house middle (human signs strongest in the 1st, water signs in the 4th, Scorpio in the 7th, four-footed signs in the 10th, falling by 10 virupas per house away); aspects (Jupiter and a benefic Mercury add their full 60, other benefics +15, malefics −15); occupants (benefics +15, malefics −15, Rahu and Ketu −10). Ranks matter more than exact numbers. Traditional, untested.</p></div>`;
+}
+
 function advShadbala() {
   const S = C._sb || (C._sb = J.shadbala(C)), PL7 = J.SEVEN;
   const f1 = x => x.toFixed(0), r2 = x => (x/60).toFixed(2);
@@ -7212,7 +7299,7 @@ function advShadbala() {
    <p class="note">Values in rupas (1 rupa = 60 virupas). The bar’s line marks the minimum. Order of strength: ${rank.map(b => `${b} ${S[b].ratio.toFixed(2)}×`).join(' › ')}.</p></div>
   <div class="section"><h3>What it means for you</h3><ul>${rank.map(line).join('')}</ul>
    <p>${weak.length ? `<b>Below minimum: ${weak.join(', ')}.</b> These are the planets whose good promises need help, so their remedies (see the Remedies tab) matter most${weak.some(b => ['malefic'].includes(C.func[b])) ? `. A weak functional malefic (${weak.filter(b => C.func[b] === 'malefic').join(', ')}) is less able to harm, so do not strengthen it` : ''}.` : 'Every planet meets its minimum strength.'} The strongest planet, <b>${rank[0]}</b>, gives the clearest results in its dasa and antardasa.</p>
-   <p class="note">Simplified. Included: exaltation, the seven-varga dignity (by natural friendships), odd/even signs, angles, decanates, directional strength, day/night, lunar phase, declination (ayana), speed and retrogression, natural strength and aspects. Left out: the minor time strengths (tribhaga, year, month, day and hora lords) and planetary war. So totals can differ by up to about one rupa from software such as Jagannatha Hora; the order of strength is usually close.</p></div>`;
+   <p class="note">Simplified. Included: exaltation, the seven-varga dignity (by natural friendships), odd/even signs, angles, decanates, directional strength, day/night, lunar phase, declination (ayana), speed and retrogression, natural strength and aspects. Left out: the minor time strengths (tribhaga, year, month, day and hora lords) and planetary war. So totals can differ by up to about one rupa from software such as Jagannatha Hora; the order of strength is usually close.</p></div>${bhavaBalaHTML()}`;
 }
 const SB_NAME = {sthana: 'position (sthana)', dig: 'direction (dig)', kala: 'time of birth (kala)', cheshta: 'motion (cheshta)', drik: 'aspects (drik)'};
 const SB_MAX = {sthana: 330, dig: 60, kala: 240, cheshta: 60};
@@ -7525,7 +7612,8 @@ function tDetails() {
   <div class="section"><h3>Arudha padas</h3><div class="tablewrap"><table><thead><tr><th>Pada</th><th>Sign</th><th>Shows</th></tr></thead><tbody>
    ${Array.from({length:12}, (_, i) => i + 1).map(h => `<tr><td>${h === 1 ? 'AL' : h === 12 ? 'UL (A12)' : 'A' + h}</td><td>${J.SIGNS[C.arudha[h]]}</td><td>${h === 1 ? 'your image and status' : h === 12 ? 'upapada: marriage' : h === 10 ? 'rajyapada: career image' : h === 7 ? 'darapada: partners' : h === 3 ? 'writings and initiatives' : 'perception of ' + J.HOUSE[h].n.toLowerCase()}</td></tr>`).join('')}
    </tbody></table></div></div>
-  ${(C._houseTable = J.houseTable(C), nakTables())}`;
+  ${(C._houseTable = J.houseTable(C), nakTables())}
+  ${advShadbala()}`;
 }
 
 // ---------- boot ----------
@@ -7533,7 +7621,7 @@ function boot() {
   const saved = store.get('jk-birth');
   showAsp = store.get('jk-asp') === true; applyAspToggle();
   if (store.get('jk-tref') === 'moon') tRef = 'moon';
-  tAspOn = store.get('jk-tasp') === true; applyTAsp(); applyTRel(); applyTEff();
+  tAspOn = store.get('jk-tasp') === true; applyTAsp(); applyTRel(); applyTEff(); applyTStr();
   if (store.get('jk-tips') === false) setTips(false);
   style = 'south'; // South Indian style only (North removed at the user's request)
   const tb = store.get('jk-tab'); if (tb && document.querySelector(`#tabs [data-t="${tb}"]`)) { tab = tb; document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-selected', x.dataset.t === tab)); }
