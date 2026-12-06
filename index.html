@@ -279,11 +279,12 @@ article.ev.ev-bad{border-left:4px solid var(--bad)}
 .sky2d svg .w2-bb rect,.sky2d svg .w2-sb rect{stroke:#070b18;stroke-width:1.5}
 .sky2d svg .w2-bb.a rect{fill:#b7791f} .sky2d svg .w2-bb.g rect,.sky2d svg .w2-sb.g rect{fill:#1e7a46} .sky2d svg .w2-bb.m rect,.sky2d svg .w2-sb.m rect{fill:#5a6488} .sky2d svg .w2-bb.b rect,.sky2d svg .w2-sb.b rect{fill:#b3261e}
 .chartbox svg .tstr-p text,.chartbox svg .tstr-h text{font-size:8.5px;font-weight:800;fill:#fff;font-family:var(--body)}
-.chartbox svg .tstr-p.g rect,.chartbox svg .tstr-h.g rect{fill:#1e7a46} .chartbox svg .tstr-p.m rect,.chartbox svg .tstr-h.m rect{fill:#6b7390} .chartbox svg .tstr-p.b rect,.chartbox svg .tstr-h.b rect{fill:#b3261e}
+.chartbox svg .tstr-p.g rect,.chartbox svg .tstr-h.g rect{fill:#1e7a46} .chartbox svg .tstr-p.m rect,.chartbox svg .tstr-h.m rect{fill:#6b7390} .chartbox svg .tstr-h.a rect{fill:#b7791f} .chartbox svg .tstr-p.b rect,.chartbox svg .tstr-h.b rect{fill:#b3261e}
 .tstr-key{display:none;font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.5} body.tstr-on .tstr-key{display:block}
 .tk{display:inline-block;padding:0 7px;border-radius:999px;color:#fff;font-weight:700;font-size:11px;margin-left:4px} .tk.g{background:#1e7a46} .tk.m{background:#6b7390} .tk.b{background:#b3261e}
 .bb-ok{color:var(--good);font-weight:700} .bb-lo{color:var(--bad);font-weight:700}
 .bb-adv td{vertical-align:top;font-size:13px} .bb-adv tr.ad-mix td{background:var(--mixed-soft)}
+.tstr-adv{margin-top:8px;font-size:13px;color:var(--ink,inherit)} .tstr-adv ul{margin:4px 0 6px 0;padding-left:0;list-style:none} .tstr-adv li{margin:4px 0}
 .aspguide{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 .ag-rules{font-size:13.5px} .ag-rules ul{margin:4px 0 6px 18px;padding:0}
 .ag-pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0} .ag-pick span{font-size:12.5px;color:var(--muted);margin-right:2px}
@@ -2426,7 +2427,7 @@ function cast(isExample) {
   C.events = J.lifeEvents(C, myevOpts());
   $('#examplebar').hidden = !isExample;
   if (!isExample) store.set('jk-birth', {nm: inp.name, dt: inp.dv, tm: inp.tv, city: inp.city, lat: inp.lat, lon: inp.lon, tz: inp.tz, tzname: $('#tzname').value, yr: $('#yr').value, ayan: $('#ayan').value, node: $('#node').value});
-  renderTop(); renderChart(); renderNow(); renderTab(); renderProfiles();
+  renderTop(); renderChart(); renderNow(); renderTab(); renderProfiles(); try { applyTStr(); } catch (e) {}
 }
 $('#birth').addEventListener('submit', e => { e.preventDefault(); cast(false); });
 $('#yr').addEventListener('change', () => { if (C) cast($('#examplebar').hidden === false); });
@@ -3074,12 +3075,23 @@ function transitShadbala(date) {
   return TSB.get(key);
 }
 const TSTR_KEY = () => `<b>Strength layer.</b> <b>Shadbala</b> (“six-fold strength”) beside each moving planet: how strong it is <b>today</b>, against the minimum it needs (1.00× or more = able to deliver; below = results come with effort). <b>Bhava bala</b> (“house strength”) in each house: <b>your birth chart’s</b> strength for that area of life and its rank out of 12, since the houses are yours. <span class="tk g">strong</span> <span class="tk m">adequate / middle</span> <span class="tk b">weak</span>`;
+
+// advice list under the transit charts: houses that need action, and the planets moving through them now
+function tstrAdviceHTML(date) {
+  if (!C) return '';
+  const T = J.transitPositions(date || new Date()), B = bhavaBala(C);
+  const act = B.filter(r => { const m = bhavaAdvice(r).mode[0]; return m !== 'Maintain' && m !== 'Leave as it is'; }).sort((a, b) => a.total - b.total);
+  return `<div class="tstr-adv"><b>Houses that need action</b> <small class="muted">(your birth chart; planets moving through them on ${(date || new Date()).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'})})</small><ul>${act.map(r => { const a = bhavaAdvice(r), now = J.PL.filter(b => T[b].sign === r.sg);
+    return `<li><span class="tk ${a.mode[0] === 'Strengthen' ? 'b' : 'a'}">${a.mode[0]}</span> <b>${J.ORD(r.h)} house</b> (${esc(HOUSE_SHORT[r.h])}, ${Math.round(r.total)} virupas)${now.length ? ` · <b>now holds ${now.join(', ')}</b>: act on it more in this period` : ''}. ${esc(a.act)}</li>`; }).join('')}</ul>
+    <small class="muted">Badge colours in the chart: red = strengthen, amber = support or calm, green = maintain or leave. Hover over a house badge for its steps; full list with planet remedies in Chart details.</small></div>`;
+}
 function applyTStr() {
   document.querySelectorAll('[data-tstr]').forEach(x => x.setAttribute('aria-pressed', tStrOn)); document.body.classList.toggle('tstr-on', tStrOn);
-  const k = $('#nowstrkey'); if (k && !k.innerHTML) k.innerHTML = TSTR_KEY();
+  const k = $('#nowstrkey'); if (k) k.innerHTML = TSTR_KEY() + (tStrOn ? tstrAdviceHTML(typeof nowDate !== 'undefined' && nowDate ? nowDate : new Date()) : '');
+  const k2 = document.querySelector('#pane .tstr-key'); if (k2) k2.innerHTML = TSTR_KEY() + (tStrOn ? tstrAdviceHTML(typeof tDate !== 'undefined' && tDate ? tDate : new Date()) : '');
 }
 document.addEventListener('click', e => { if (!e.target.closest('[data-tstr]')) return; tStrOn = !tStrOn; store.set('jk-tstr', tStrOn); applyTStr();
-  try { renderNow(); } catch (err) {} if (tab === 'transits') try { renderTransitChart(); } catch (err) {} });
+  try { renderNow(); } catch (err) {} if (tab === 'transits') try { renderTransitChart(); } catch (err) {} applyTStr(); });
 
 let tipsOn = true;
 function setTips(on) { tipsOn = on; store.set('jk-tips', on); document.querySelectorAll('[data-tiptoggle]').forEach(x => x.setAttribute('aria-pressed', on)); if (!on) document.querySelectorAll('.charttip').forEach(t => t.hidden = true); }
@@ -3135,8 +3147,8 @@ function transitSVG(T, date, idp) {
       g += `<text x="${x+S-6}" y="${y+S-7}" text-anchor="end" font-size="10" font-weight="700" fill="var(--indigo)" font-family="var(--body)" opacity=".8">H${h}</text>`;
       if (s === C.lagna) g += `<text x="${x+S-6}" y="${y+14}" text-anchor="end" font-size="10" font-weight="700" fill="var(--accent)" font-family="var(--body)">Asc</text>`;
       else if (s === C.P.Moon.sign) g += `<text x="${x+S-6}" y="${y+14}" text-anchor="end" font-size="10" font-weight="700" fill="var(--accent)" font-family="var(--body)">Moon</text>`;
-      if (tStrOn) { const B = bhavaBala(C).find(r => r.sg === s), cls = B.rank <= 4 ? 'g' : B.rank <= 8 ? 'm' : 'b';
-        g += `<g class="tstr-h ${cls}" pointer-events="none"><title>Bhava bala of your ${J.ORD(B.h)} house (${HOUSE_SHORT[B.h]}): ${B.rupas.toFixed(2)} rupas, rank ${B.rank} of 12</title><rect x="${x + S - 30}" y="${y + S - 33}" width="25" height="13" rx="6.5"/><text x="${x + S - 17.5}" y="${y + S - 23.6}" text-anchor="middle">#${B.rank}</text></g>`; }
+      if (tStrOn) { const B = bhavaBala(C).find(r => r.sg === s), A = bhavaAdvice(B), cls = A.mode[0] === 'Strengthen' ? 'b' : ['Support', 'Calm and channel'].includes(A.mode[0]) ? 'a' : 'g';
+        g += `<g class="tstr-h ${cls}" pointer-events="none"><title>Bhava bala of your ${J.ORD(B.h)} house (${HOUSE_SHORT[B.h]}): ${Math.round(B.total)} virupas (${B.total >= 420 ? 'above' : 'below'} the 420 line), rank ${B.rank} of 12. Needs: ${A.mode[0]}. ${A.act}</title><rect x="${x + S - 30}" y="${y + S - 33}" width="25" height="13" rx="6.5"/><text x="${x + S - 17.5}" y="${y + S - 23.6}" text-anchor="middle">#${B.rank}</text></g>`; }
       const items = trIn(s), two = items.length > 3, TSBd = tStrOn ? transitShadbala(date) : null;
       items.forEach((b, i) => {
         const col = two ? i % 2 : 0, row = two ? Math.floor(i/2) : i;
@@ -5243,17 +5255,18 @@ function plNakTablePage(b) {
 document.addEventListener('click', e => { const x = e.target.closest && e.target.closest('[data-plnaktab]'); if (x) { e.preventDefault(); plNakTablePage(x.dataset.plnaktab); } });
 // the effects panel: every planet in its nakshatra on the date shown
 
-function skyStrengthHTML() {
+function skyStrengthHTML(T) {
   if (!SKY.show.bb) return '';
   const S = C._sb || (C._sb = J.shadbala(C)), B = bhavaBala(C), rk = J.SEVEN.slice().sort((a, b) => S[b].ratio - S[a].ratio);
   const hs = B.slice().sort((a, b) => a.rank - b.rank);
   return `<div class="sky-ih">Strength <span>(birth chart)</span></div>
    <div class="sky-hm"><b>Shadbala</b> (“six-fold strength”) measures how strong each <b>planet</b> is: its position, direction, time of birth, motion, natural power and the aspects on it. The number beside each birth planet is its strength against the minimum it needs: <b>1.00×</b> or more means it can deliver what it promises; below 1.00× it gives results only with effort.</div>
-   <div class="sky-hm"><b>Bhava bala</b> (“house strength”) measures how strong each <b>house</b>, each area of life, is: its lord’s Shadbala, its direction, and the aspects and planets on it. The label in each house shows its strength in virupas (60 virupas = 1 rupa), ✓ if it is above the 420-virupa line and ✗ if below, and its rank out of 12 (red = below the line, amber = just above it, green = top 4): a strong house gives its matters readily, a weak one needs effort and good periods.</div>
+   <div class="sky-hm"><b>Bhava bala</b> (“house strength”) measures how strong each <b>house</b>, each area of life, is: its lord’s Shadbala, its direction, and the aspects and planets on it. The label in each house shows its strength in virupas (60 virupas = 1 rupa), ✓ if it is above the 420-virupa line and ✗ if below, and its rank out of 12 (colour = what the house needs: red = strengthen, amber = support or calm, green = maintain or leave alone): a strong house gives its matters readily, a weak one needs effort and good periods.</div>
    <ul class="sky-ing"><li><b>Planets, strongest first:</b> ${rk.map(b => `<b style="color:${SKY_COL[b]}">${b}</b> ${S[b].ratio.toFixed(2)}×`).join(' · ')}</li>
    <li><b>Strongest houses:</b> ${hs.slice(0, 3).map(r => `${J.ORD(r.h)} (${esc(HOUSE_SHORT[r.h])})`).join(', ')}</li>
    <li><b>Weakest houses:</b> ${hs.slice(-3).reverse().map(r => `${J.ORD(r.h)} (${esc(HOUSE_SHORT[r.h])})`).join(', ')}</li>
-   ${B.filter(r => (r.total < 435 && ![6, 8, 12].includes(r.h)) || ([6, 8, 12].includes(r.h) && r.total >= 420)).sort((a, b) => a.total - b.total).map(r => { const a = bhavaAdvice(r); return `<li><b>${J.ORD(r.h)} house: ${a.mode[0]}.</b> ${esc(a.act)}</li>`; }).join('')}
+   ${B.filter(r => (r.total < 435 && ![6, 8, 12].includes(r.h)) || ([6, 8, 12].includes(r.h) && r.total >= 420)).sort((a, b) => a.total - b.total).map(r => { const a = bhavaAdvice(r), now = T ? J.PL.filter(b => T[b].sign === r.sg) : [];
+     return `<li><span class="tk ${a.mode[0] === 'Strengthen' ? 'b' : 'a'}">${a.mode[0]}</span> <b>${J.ORD(r.h)} house</b> (${Math.round(r.total)} virupas)${now.length ? ` · <b>${now.map(b => `<span style="color:${SKY_COL[b]}">${b}</span>`).join(', ')} moving through it now</b>: act on it more in this period` : ''}. ${esc(a.act)}${a.lordTxt ? ` <i>${esc(a.lordTxt)}</i>` : ''}</li>`; }).join('')}
    <li><b>The 420-virupa line</b> (7 rupas): a popular rule says a house below it is too weak to deliver fully, whatever yogas it has. <span class="sky-b">Below:</span> ${(u => u.length ? u.map(r => `${J.ORD(r.h)} (${Math.round(r.total)})`).join(', ') : 'none')(B.filter(r => r.total < 420).sort((a, b) => a.total - b.total))} · <span style="color:#e0a43a">Borderline (420–435):</span> ${(u => u.length ? u.map(r => `${J.ORD(r.h)} (${Math.round(r.total)})`).join(', ') : 'none')(B.filter(r => r.total >= 420 && r.total < 435))}</li></ul>
    <div class="sky-hm">Full tables: Chart details tab or Advanced → Shadbala &amp; Bhava bala. Simplified classical method; traditional, untested.</div>`;
 }
@@ -5660,8 +5673,8 @@ function sky2D(T) {
       <path d="${seg(110, 240, a0, a1)}" fill="transparent" stroke="#9aa6c8" stroke-opacity=".25" ${d9 ? '' : `data-h2="${h}" class="w2-hit"`}><title>${J.ORD(h)} house${d9 ? (dv === 'd9' ? ' of the navamsa' : ' of the career chart') : ': click for its page'}</title></path>
       ${(() => { const [wx, wy] = P(m, 178); return wmMark(sg, wx, wy, 96, true, (wx + 550)/1100); })()}
       <text x="${f(sx)}" y="${f(sy)}" transform="rotate(${f(rot(m))} ${f(sx)} ${f(sy)})" class="w2-sg">${J.SIGNS[sg]}</text>
-      <text x="${f(hx)}" y="${f(hy)}" class="w2-h${h === 1 ? ' w2-h1' : ''}">${h}</text>${SKY.show.bb && dv === 'd1' ? (() => { const B = bhavaBala(C)[h - 1], [bx, by] = P(m, 156), cls = B.total < 420 ? 'b' : B.total < 435 ? 'a' : B.rank <= 4 ? 'g' : 'm';
-        return `<g class="w2-bb ${cls}" pointer-events="none"><title>Bhava bala of house ${h} (${HOUSE_SHORT[h]}): ${B.rupas.toFixed(2)} rupas = ${Math.round(B.total)} virupas (${B.total >= 420 ? 'above' : 'below'} the 420 line), rank ${B.rank} of 12</title><rect x="${f(bx - 40)}" y="${f(by - 12)}" width="80" height="24" rx="12"/><text x="${f(bx)}" y="${f(by + 1)}">${Math.round(B.total)} ${B.total >= 420 ? '✓' : '✗'} · #${B.rank}</text></g>`; })() : ''}`; }
+      <text x="${f(hx)}" y="${f(hy)}" class="w2-h${h === 1 ? ' w2-h1' : ''}">${h}</text>${SKY.show.bb && dv === 'd1' ? (() => { const B = bhavaBala(C)[h - 1], A = bhavaAdvice(B), [bx, by] = P(m, 156), cls = A.mode[0] === 'Strengthen' ? 'b' : ['Support', 'Calm and channel'].includes(A.mode[0]) ? 'a' : 'g';
+        return `<g class="w2-bb ${cls}" pointer-events="none"><title>Bhava bala of house ${h} (${HOUSE_SHORT[h]}): ${B.rupas.toFixed(2)} rupas = ${Math.round(B.total)} virupas (${B.total >= 420 ? 'above' : 'below'} the 420 line), rank ${B.rank} of 12. Needs: ${A.mode[0]}. ${A.act}</title><rect x="${f(bx - 40)}" y="${f(by - 12)}" width="80" height="24" rx="12"/><text x="${f(bx)}" y="${f(by + 1)}">${Math.round(B.total)} ${B.total >= 420 ? '✓' : '✗'} · #${B.rank}</text></g>`; })() : ''}`; }
   { const [lx, ly] = P(L0, 302); o += `<line x1="0" y1="0" x2="${f(lx)}" y2="${f(ly)}" stroke="#FFD27A" stroke-width="2"/>`; }
   // planets: birth inside, transits outside, stacked when close together
   const stack = (Pos, base, step) => { const ord = J.PL.slice().sort((a, b) => Pos[a].lon - Pos[b].lon), lv = {};
@@ -5828,7 +5841,7 @@ function skyInfo(d, T, R) {
    <div class="sky-irow">Tithi: <button type="button" class="sky-ylink" data-tithip="${tithiOf(d)}">${tithiName(tithiOf(d))}</button> <span class="muted">· your birth tithi:</span> <button type="button" class="sky-ylink sky-tl" data-tithip="${tithiOf(C.date)}">${tithiName(tithiOf(C.date))}</button></div>
    ${skyDasaHTML(d, T)}
    ${skyResultsHTML(d, T)}
-   ${skyStrengthHTML()}
+   ${skyStrengthHTML(T)}
    ${skyPlNakNowHTML(T)}
    ${sat ? `<div class="sky-irow sky-sat">${sat}</div>` : ''}
    ${hits.length ? `<div class="sky-ih">Over your birth planets</div><ul>${hits.join('')}</ul>` : ''}
@@ -6026,7 +6039,7 @@ function renderTab() {
   const f = {events: tEvents, money: tMoney, overview: tOverview, predict: tPredict, houses: tHouses, planets: tPlanets, yogas: tYogas, aspects: tAspects, dasas: tDasas, transits: tTransits, remedies: tRemedies, details: tDetails, learn: tLearn, sky3d: tSky3D, advanced: tAdvanced, company: tCompany}[tab];
   skyStop();
   try { $('#pane').innerHTML = f(); } catch (err) { console.error(err); $('#pane').innerHTML = `<p class="err">This tab hit an error (${esc(err.message)}). The rest of the app still works; please report it.</p>`; return; }
-  if (tab === 'transits') initTransit();
+  if (tab === 'transits') { initTransit(); applyTStr(); }
   if (tab === 'planets') wirePlanets();
   if (tab === 'events') wireMyEvents();
   if (tab === 'learn') wireLearn();
