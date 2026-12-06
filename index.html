@@ -288,6 +288,7 @@ article.ev.ev-bad{border-left:4px solid var(--bad)}
 .w2-lord{font:700 13px system-ui,sans-serif;text-anchor:middle;dominant-baseline:middle;pointer-events:none;opacity:.9}
 .hl-lord{font-weight:800;font-size:11px;letter-spacing:.02em}
 .sb-body{font-size:12px;color:var(--muted)} td.sb-body{min-width:180px}
+.cmb-t td{vertical-align:top;font-size:13px} .cmb-pl{white-space:nowrap}
 .aspguide{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 .ag-rules{font-size:13.5px} .ag-rules ul{margin:4px 0 6px 18px;padding:0}
 .ag-pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0} .ag-pick span{font-size:12.5px;color:var(--muted);margin-right:2px}
@@ -7330,6 +7331,46 @@ function bhavaAdviceHTML() {
    </tbody></table></div>
    <p class="note">Practical steps change the life area directly; the planet steps are the traditional remedies (untested). For health matters, the medical advice always comes first.</p>`;
 }
+
+// ---------- Combined reading: house strength + lord strength + occupants + aspects -> likely outcome ----------
+const ASP_SAY = {Jupiter: 'Jupiter’s aspect protects it', Saturn: 'Saturn’s aspect slows and restrains it', Mars: 'Mars’s aspect adds energy and some conflict', Venus: 'Venus’s aspect adds ease and comfort',
+  Sun: 'the Sun’s aspect adds authority and visibility', Mercury: 'Mercury’s aspect adds intellect and talk', Moon: 'the Moon’s aspect brings emotion and ups and downs'};
+const PL_ROLE = {Jupiter: 'protector', Saturn: 'brake', Mars: 'engine', Venus: 'comfort and money', Sun: 'confidence and authority', Mercury: 'mind and speech', Moon: 'mind and feelings'};
+const effScore = e => ({'G+': 1, 'G': 0.6, 'N+': 0.3, 'N': 0, 'M+': -0.2, 'N−': -0.3, 'M': -0.5, 'M−': -0.8, 'D!': -0.8, 'D': -0.4, 'V': 0.5, 'VRY': 1}[e[0]] ?? 0);
+function combinedHouses() {
+  const B = bhavaBala(C), S = C._sb || (C._sb = J.shadbala(C));
+  return B.map(r => {
+    const h = r.h, sg = r.sg, lord = r.lord, lq = C.P[lord], le = effD1(lord).e, dus = [6, 8, 12].includes(h);
+    const occ = J.PL.filter(b => C.P[b].sign === sg), asp = (C.grahaAspects[sg] || []).filter(b => b !== lord || C.P[b].sign !== sg);
+    const parts = [];
+    if (lq.house === h) parts.push(`its lord ${lord} sits in its own house: steady self-support`);
+    else if ([6, 8, 12].includes(lq.house)) parts.push(`its lord ${lord} sits in your ${J.ORD(lq.house)}, so ${HOUSE_SHORT[h]} come with ${({6: 'effort and competition', 8: 'sudden turns', 12: 'expense or distance'})[lq.house]}`);
+    else parts.push(`its lord ${lord} sits in your ${J.ORD(lq.house)} (${HOUSE_SHORT[lq.house]}), linking the two`);
+    if (['M−', 'N−'].includes(le[0])) parts.push(`${lord} is frustrated, so results need conscious effort`); else if (le[0] === 'G+') parts.push(`${lord} is strong and comfortable`);
+    for (const b of occ) { const e = effD1(b).e; parts.push(effScore(e) > 0.2 ? `${b} sitting there boosts it` : effScore(e) < -0.2 ? `${b} sitting there adds friction` : `${b} sitting there colours it`); }
+    for (const b of asp) parts.push(ASP_SAY[b] + (effScore(effD1(b).e) < -0.5 && b !== 'Saturn' ? ' (with friction)' : ''));
+    let sc = (r.total - 420)/40 + effScore(le)*0.8 + (S[lord] ? Math.max(-1, Math.min(1, (S[lord].ratio - 1)*3)) : 0)*0.4;
+    for (const b of occ) sc += effScore(effD1(b).e)*0.5;
+    for (const b of asp) sc += (b === 'Jupiter' ? 0.6 : b === 'Saturn' ? -0.6 : effScore(effD1(b).e)*0.3);
+    const verdict = dus ? (r.total >= 420 ? ['Double-edged', 'mixed', `A strong difficult house: more of its ${HOUSE_SHORT[h]}, but also its gifts (${({6: 'winning over rivals and illness', 8: 'survival, research, longevity', 12: 'spirituality, foreign links, inner life'})[h]})`] : ['Good (kept small)', 'good', `A weak difficult house: its troubles (${HOUSE_SHORT[h]}) stay small`])
+      : sc >= 1 ? ['Good', 'good', `${HOUSE_SHORT[h]} come through well`] : sc >= 0 ? ['Mixed', 'ok', `${HOUSE_SHORT[h]} come, with some effort or delay`] : ['Needs effort', 'bad', `${HOUSE_SHORT[h]} need conscious effort and good periods`];
+    return {r, lord, le, occ, asp, parts, verdict, ratio: S[lord] ? S[lord].ratio : null};
+  });
+}
+function combinedHTML() {
+  const rows = combinedHouses(), badge = (b, e) => `<span class="cmb-pl"><b style="color:${advCol(b)}">${b}</b> <span class="relb ${e[1]} sm">${e[0]}</span></span>`;
+  const tr = rows.map(x => `<tr class="${x.verdict[1] === 'good' ? 'pr-row-good' : x.verdict[1] === 'bad' ? 'pr-row-bad' : ''}"><td><small class="hl-lord" style="color:${advCol(x.lord)}">${x.lord}</small><br><b>${x.r.h}</b> <small class="muted">${esc(HOUSE_SHORT[x.r.h])}</small></td>
+    <td class="mono ${x.r.total >= 420 ? 'bb-ok' : 'bb-lo'}">${Math.round(x.r.total)}</td><td>${badge(x.lord, x.le)}${x.ratio ? `<br><small class="mono">${x.ratio.toFixed(2)}×</small>` : ''}</td>
+    <td>${x.occ.map(b => badge(b, effD1(b).e)).join('<br>') || '—'}</td><td>${x.asp.map(b => badge(b, effD1(b).e)).join('<br>') || '—'}</td>
+    <td>${chip(x.verdict[0], x.verdict[1])}<br><b>${esc(x.verdict[2].charAt(0).toUpperCase() + x.verdict[2].slice(1))}.</b> <small>${esc(x.parts.join('; '))}.</small></td></tr>`).join('');
+  const pat = J.SEVEN.map(b => { const offs = ASP_OFF[b] || [7], hs = offs.map(o => (C.P[b].house + o - 2) % 12 + 1), e = effD1(b).e;
+    return `<tr><td>${badge(b, e)}</td><td>${hs.map(J.ORD).join(', ')}</td><td>${esc(PL_ROLE[b])}: ${effScore(e) > 0.2 ? 'helps' : effScore(e) < -0.5 ? 'holds back' : 'mixed effect on'} ${hs.map(x => HOUSE_SHORT[x]).join('; ')}</td></tr>`; }).join('');
+  return `<div class="section"><h3>Combined reading: houses, planets and aspects together</h3>
+   <p>Each house is judged on four things together: its own strength (Bhava bala), its <b>lord’s</b> strength and effect, the planets <b>in</b> it, and the planets <b>looking at</b> it. Badges: G+ good and comfortable, G good, M+ bad but controlled, M− bad and frustrated, N− neutral and uncomfortable.</p>
+   <div class="tablewrap"><table class="ln-t cmb-t"><thead><tr><th>House</th><th>Virupas</th><th>Lord</th><th>In it</th><th>Looked at by</th><th>Possible outcome</th></tr></thead><tbody>${tr}</tbody></table></div>
+   <h4>Who looks where</h4><div class="tablewrap"><table class="ln-t"><thead><tr><th>Planet</th><th>Looks at your houses</th><th>Role</th></tr></thead><tbody>${pat}</tbody></table></div>
+   <p class="note">Built from classical rules (Bhava bala, Shadbala, functional nature, dignity, Parashari aspects) and combined by the app; tendencies, not certainties, and untested. Timing comes from the dasa periods; the remedies are in the tables above.</p></div>`;
+}
 function bhavaBalaHTML() {
   const B = bhavaBala(C), max = Math.max(...B.map(r => r.rupas)), r2 = x => (x/60).toFixed(2);
   const lvl = r => r.rank <= 4 ? ['strong', 'good'] : r.rank <= 8 ? ['medium', 'ok'] : ['weak', 'bad'];
@@ -7366,7 +7407,7 @@ function advShadbala() {
    <p class="note">Values in rupas (1 rupa = 60 virupas). The bar’s line marks the minimum. Order of strength: ${rank.map(b => `${b} ${S[b].ratio.toFixed(2)}×`).join(' › ')}.</p></div>
   <div class="section"><h3>What it means for you</h3><ul>${rank.map(line).join('')}</ul>
    <p>${weak.length ? `<b>Below minimum: ${weak.join(', ')}.</b> These are the planets whose good promises need help, so their remedies (see the Remedies tab) matter most${weak.some(b => ['malefic'].includes(C.func[b])) ? `. A weak functional malefic (${weak.filter(b => C.func[b] === 'malefic').join(', ')}) is less able to harm, so do not strengthen it` : ''}.` : 'Every planet meets its minimum strength.'} The strongest planet, <b>${rank[0]}</b>, gives the clearest results in its dasa and antardasa.</p>
-   <p class="note">Simplified. Included: exaltation, the seven-varga dignity (by natural friendships), odd/even signs, angles, decanates, directional strength, day/night, lunar phase, declination (ayana), speed and retrogression, natural strength and aspects. Left out: the minor time strengths (tribhaga, year, month, day and hora lords) and planetary war. So totals can differ by up to about one rupa from software such as Jagannatha Hora; the order of strength is usually close.</p></div>${bhavaBalaHTML()}`;
+   <p class="note">Simplified. Included: exaltation, the seven-varga dignity (by natural friendships), odd/even signs, angles, decanates, directional strength, day/night, lunar phase, declination (ayana), speed and retrogression, natural strength and aspects. Left out: the minor time strengths (tribhaga, year, month, day and hora lords) and planetary war. So totals can differ by up to about one rupa from software such as Jagannatha Hora; the order of strength is usually close.</p></div>${bhavaBalaHTML()}${combinedHTML()}`;
 }
 const SB_NAME = {sthana: 'position (sthana)', dig: 'direction (dig)', kala: 'time of birth (kala)', cheshta: 'motion (cheshta)', drik: 'aspects (drik)'};
 const SB_MAX = {sthana: 330, dig: 60, kala: 240, cheshta: 60};
