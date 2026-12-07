@@ -293,6 +293,10 @@ article.ev.ev-bad{border-left:4px solid var(--bad)}
 .sky2d svg .w2-gz line{stroke:#ffb067;stroke-width:2;stroke-dasharray:6 4}
 .sky2d svg .w2-gz text{fill:#ffb067;font:800 13px system-ui,sans-serif;text-anchor:middle;dominant-baseline:middle;letter-spacing:.06em}
 .sky2d svg .w2-gring{fill:none;stroke:#ff8a3d;stroke-width:3;stroke-dasharray:5 3}
+.sky2d svg .w2-tat circle{fill:#0b1226;stroke:#8a93b5;stroke-width:2} .sky2d svg .w2-tat.good circle,.sky2d svg .w2-tat.ok circle{stroke:#3fbf75} .sky2d svg .w2-tat.bad circle{stroke:#e5484d}
+.sky2d svg .w2-tat text{font-size:13px;text-anchor:middle;dominant-baseline:middle}
+.tat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 24px;margin:8px 0}
+.tat-bar{display:grid;grid-template-columns:96px 1fr 24px;align-items:center;gap:8px;font-size:13px;margin:4px 0} .tat-bar i{display:block;height:10px;border-radius:5px;min-width:2px} .tat-bar b{text-align:right}
 .aspguide{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 .ag-rules{font-size:13.5px} .ag-rules ul{margin:4px 0 6px 18px;padding:0}
 .ag-pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0} .ag-pick span{font-size:12.5px;color:var(--muted);margin-right:2px}
@@ -4190,7 +4194,7 @@ function wireLearn() {
 }
 
 // ---------- 3D sky: the zodiac wheel with signs, 27 nakshatras, houses, birth planets and moving transits (three.js, loaded on first use) ----------
-const SKY = {chart2d: 'd1', mode: (() => { try { return localStorage.getItem('jk-skymode') || '2d'; } catch (err) { return '2d'; } })(), raf: 0, renderer: null, off: 0, play: false, step: '7', show: {natal: true, transit: true, naks: true, asp: true, rel: (() => { try { return JSON.parse(localStorage.getItem('jk-skyrel')) === true; } catch (e) { return false; } })(), eff: (() => { try { return JSON.parse(localStorage.getItem('jk-skyeff')) === true; } catch (e) { return false; } })(), bb: (() => { try { return JSON.parse(localStorage.getItem('jk-skybb')) === true; } catch (e) { return false; } })(), gand: (() => { try { return JSON.parse(localStorage.getItem('jk-skygand')) === true; } catch (e) { return false; } })()}};
+const SKY = {chart2d: 'd1', mode: (() => { try { return localStorage.getItem('jk-skymode') || '2d'; } catch (err) { return '2d'; } })(), raf: 0, renderer: null, off: 0, play: false, step: '7', show: {natal: true, transit: true, naks: true, asp: true, rel: (() => { try { return JSON.parse(localStorage.getItem('jk-skyrel')) === true; } catch (e) { return false; } })(), eff: (() => { try { return JSON.parse(localStorage.getItem('jk-skyeff')) === true; } catch (e) { return false; } })(), bb: (() => { try { return JSON.parse(localStorage.getItem('jk-skybb')) === true; } catch (e) { return false; } })(), tat: (() => { try { return JSON.parse(localStorage.getItem('jk-skytat')) === true; } catch (e) { return false; } })(), gand: (() => { try { return JSON.parse(localStorage.getItem('jk-skygand')) === true; } catch (e) { return false; } })()}};
 // Navagraha mandala tradition: each graha has its own shape (pitha) and colour
 const SKY_COL = {Sun: '#F2552C', Moon: '#F2F3F7', Mars: '#D7263D', Mercury: '#2FB560', Jupiter: '#F7C531', Venus: '#FFF1D6', Saturn: '#4C63D9', Rahu: '#8E889E', Ketu: '#E08A3C'};
 const SKY_SHAPE = {Sun: 'Sun', Moon: 'crescent Moon', Mars: 'sword', Mercury: 'brain', Jupiter: 'praying hands', Venus: 'car', Saturn: 'crow', Rahu: 'bodiless head', Ketu: 'headless body'};
@@ -5284,6 +5288,17 @@ function skyGandHTML(T) {
    <li><b>Moving through a knot on this date:</b> ${now.length ? now.map(b => `<b style="color:${SKY_COL[b]}">${b}</b> (${where(b)})`).join(', ') : 'none'}${now.includes('Moon') ? '. The Moon crosses a knot about every 9 days; tradition avoids starting important work in it.' : ''}</li></ul>
    <div class="sky-hm">Full table: Chart details tab; lesson: Learn → Gandanta. Shown on the birth chart (D1) view only. Traditional, untested.</div>`;
 }
+
+function skyTatHTML(T) {
+  if (!SKY.show.tat) return '';
+  const B = tattvaBalance(), nowFit = J.SEVEN.map(b => [b, TAT_FIT(PL_TATTVA[b], SIGN_TATTVA(T[b].sign))]);
+  return `<div class="sky-ih">Elements <span>(tattva)</span></div>
+   <div class="sky-hm">Each planet has an element (Parashara): <b>🔥 fire</b> Sun, Mars · <b>💧 water</b> Moon, Venus · <b>⛰️ earth</b> Mercury · <b>✨ ether</b> Jupiter · <b>💨 air</b> Saturn (Rahu air, Ketu fire in later texts). The badge beside each planet shows its element; its border is <b>green</b> in a sign of the same or a friendly element, <b>red</b> in an opposing one (water against fire, air against earth), grey otherwise.</div>
+   <ul class="sky-ing"><li><b>Birth planets sit in:</b> ${['Fire', 'Earth', 'Air', 'Water'].map(e => `${TATTVA[e][0]} ${B.sgn[e]}`).join(' · ')} <small class="muted">(of 10, with the lagna)</small></li>
+   <li><b>Birth planets at ease:</b> ${J.PL.filter(b => ['good', 'ok'].includes(TAT_FIT(PL_TATTVA[b], SIGN_TATTVA(C.P[b].sign))[1])).join(', ') || 'none'} · <b>clashing:</b> ${J.PL.filter(b => TAT_FIT(PL_TATTVA[b], SIGN_TATTVA(C.P[b].sign))[1] === 'bad').join(', ') || 'none'}</li>
+   <li><b>Moving planets clashing with their sign now:</b> ${nowFit.filter(x => x[1][1] === 'bad').map(x => x[0]).join(', ') || 'none'}</li></ul>
+   <div class="sky-hm">Full table: Chart details tab. Traditional, untested.</div>`;
+}
 function skyStrengthHTML(T) {
   if (!SKY.show.bb) return '';
   const S = C._sb || (C._sb = J.shadbala(C)), B = bhavaBala(C), rk = J.SEVEN.slice().sort((a, b) => S[b].ratio - S[a].ratio);
@@ -5721,6 +5736,8 @@ function sky2D(T) {
     return `<g class="relsvg ${c[1]}" pointer-events="none"><title>${natal ? 'Birth' : 'Transit'} ${b} in ${J.SIGNS[sg]}: ${c[2]}</title><rect x="${f(x + 10)}" y="${f(y + 8)}" width="${w}" height="17" rx="8.5" stroke="#070b18" stroke-width="1.5"/><text x="${f(x + 10 + w/2)}" y="${f(y + 21)}" text-anchor="middle">${c[0]}</text></g>`; };
   const GZ = SKY.show.gand && dv === 'd1' ? gandantaList() : [], gTr = SKY.show.gand && dv === 'd1' ? J.PL.filter(b => GAND_J.some(g => Math.abs(((T[b].lon - g.at + 540) % 360) - 180) <= 10/3)) : [];
   if (SKY.show.natal) for (const b of J.PL) { const [x, y] = P(NP[b].lon, rn(b)), gz = GZ.find(z => z.b === b);
+    if (SKY.show.tat) { const pe = PL_TATTVA[b], se = SIGN_TATTVA(Math.floor((((NP[b].lon % 360) + 360) % 360)/30)), ft = TAT_FIT(pe, se);
+      o += `<g class="w2-tat ${ft[1]}"><title>Birth ${b}: element ${pe} (${TATTVA[pe][1]}: ${TATTVA[pe][2]}) in a ${se.toLowerCase()} sign: ${ft[0]}, ${ft[2]}</title><circle cx="${f(x - 26)}" cy="${f(y + 22)}" r="12"/><text x="${f(x - 26)}" y="${f(y + 23)}">${TATTVA[pe][0]}</text></g>`; }
     if (gz) o += `<circle cx="${f(x)}" cy="${f(y)}" r="28" class="w2-gring"><title>Birth ${b} in gandanta: ${gz.txt}, ${Math.round(gz.arc)}′ from the ${gz.g.w}–${gz.g.f} line${gz.deep ? ' (deep)' : ''}. Touches ${GAND_MEAN[b] || ''}.</title></circle>`;
     o += `<image href="${skyIconURL(b)}" x="${f(x - 22)}" y="${f(y - 22)}" width="44" height="44" data-pl2="${b}" class="w2-hit"><title>Birth ${b}: ${J.SIGNS[C.P[b].sign]} ${J.fmtDeg(C.P[b].deg)}, ${J.NAKS[C.P[b].nak][0]} · D9 ${J.SIGNS[C.P[b].d9]} · D10 ${J.SIGNS[C.P[b].d10]} [${plNakFx(b, C.P[b].nak).rate[0]}]: ${plNakFx(b, C.P[b].nak).text} Body parts: ${PL_BODY[b]}.</title></image>${relTag(b, x, y, true, NP[b].lon)}${SKY.show.bb && dv === 'd1' && J.SEVEN.includes(b) ? (() => { const S = (C._sb || (C._sb = J.shadbala(C)))[b], cls = S.ratio >= 1.25 ? 'g' : S.ratio >= 0.995 ? 'm' : 'b';
       return `<g class="w2-sb ${cls}" pointer-events="none"><title>Shadbala of birth ${b}: ${S.rupas.toFixed(2)} rupas, ${S.ratio.toFixed(2)}× its minimum of ${S.min}. Body parts: ${PL_BODY[b]}${S.ratio < 0.995 ? ' (more sensitive: planet below minimum)' : ''}</title><rect x="${f(x - 52)}" y="${f(y - 30)}" width="42" height="17" rx="8.5"/><text x="${f(x - 31)}" y="${f(y - 17.5)}">${S.ratio.toFixed(2)}×</text></g>`; })() : ''}`; }
@@ -5744,6 +5761,8 @@ function sky2D(T) {
     o += '</g>';
   }
   if (SKY.show.transit) for (const b of J.PL) { const ang = spread[b], [x, y] = P(ang, 506);
+    if (SKY.show.tat) { const pe = PL_TATTVA[b], se = SIGN_TATTVA(T[b].sign), ft = TAT_FIT(pe, se);
+      o += `<g class="w2-tat ${ft[1]}"><title>Transit ${b}: element ${pe} in ${J.SIGNS[T[b].sign]} (${se.toLowerCase()}): ${ft[0]}</title><circle cx="${f(x - 22)}" cy="${f(y + 20)}" r="11"/><text x="${f(x - 22)}" y="${f(y + 21)}">${TATTVA[pe][0]}</text></g>`; }
     if (gTr.includes(b)) o += `<circle cx="${f(x)}" cy="${f(y)}" r="29" class="w2-gring" pointer-events="none"/>`;
     o += `<circle cx="${f(x)}" cy="${f(y)}" r="23" fill="#0b1226" stroke="#fff" stroke-width="2"/><image href="${skyIconURL(b)}" x="${f(x - 19)}" y="${f(y - 19)}" width="38" height="38" data-tr2="${b}" class="w2-hit"><title>Transit ${b}${T[b].retro && !['Rahu', 'Ketu'].includes(b) ? ' (retrograde)' : ''}: ${J.SIGNS[T[b].sign]} ${J.fmtDeg(T[b].deg)}, ${J.NAKS[T[b].nak][0]} [${plNakFx(b, T[b].nak).rate[0]}]: ${plNakFx(b, T[b].nak).text}</title></image>
       ${T[b].retro && !['Rahu', 'Ketu'].includes(b) ? `<text x="${f(x + 20)}" y="${f(y - 16)}" class="w2-r">℞</text>` : ''}${relTag(b, x, y, false, TT[b].lon)}`; }
@@ -5768,6 +5787,7 @@ function tSky3D() {
     <label class="sky-chk" title="2D wheel: good or bad planet for your lagna x comfort of its sign"><input type="checkbox" data-sky="eff" ${SKY.show.eff ? 'checked' : ''}> Planet effect</label>
     <label class="sky-chk" title="2D wheel: Shadbala (planet strength) beside each birth planet and Bhava bala (house strength) in each house"><input type="checkbox" data-sky="bb" ${SKY.show.bb ? 'checked' : ''}> Strength</label>
     <label class="sky-chk" title="2D wheel: the three gandanta knots (water sign to fire sign) and the planets sitting in them"><input type="checkbox" data-sky="gand" ${SKY.show.gand ? 'checked' : ''}> Gandanta</label>
+    <label class="sky-chk" title="2D wheel: the element (fire, earth, air, water, ether) of each planet, and how it fits the sign it sits in"><input type="checkbox" data-sky="tat" ${SKY.show.tat ? 'checked' : ''}> Elements</label>
     <label class="sky-chk"><input type="checkbox" data-sky="naks" ${SKY.show.naks ? 'checked' : ''}> Nakshatras</label>
     <label class="sky-chk"><input type="checkbox" data-sky="asp" ${SKY.show.asp ? 'checked' : ''}> Aspects</label>
     <span class="sky-sp"></span>
@@ -5879,6 +5899,7 @@ function skyInfo(d, T, R) {
    ${skyResultsHTML(d, T)}
    ${skyStrengthHTML(T)}
    ${skyGandHTML(T)}
+   ${skyTatHTML(T)}
    ${skyPlNakNowHTML(T)}
    ${sat ? `<div class="sky-irow sky-sat">${sat}</div>` : ''}
    ${hits.length ? `<div class="sky-ih">Over your birth planets</div><ul>${hits.join('')}</ul>` : ''}
@@ -5921,7 +5942,7 @@ function initSky3D() {
     return T;
   };
   rows();
-  $('#pane').querySelectorAll('[data-sky]').forEach(c => c.addEventListener('change', () => { SKY.show[c.dataset.sky] = c.checked; if (SKY.mode === '2d' && !['rel', 'eff', 'bb', 'gand'].includes(c.dataset.sky)) { if (SKY.apply) SKY.apply(); skyApplyMode(); return; } if (['rel', 'eff', 'bb', 'gand'].includes(c.dataset.sky)) { store.set({rel: 'jk-skyrel', eff: 'jk-skyeff', bb: 'jk-skybb', gand: 'jk-skygand'}[c.dataset.sky], c.checked); if (SKY.mode !== '2d') { SKY.mode = '2d'; try { localStorage.setItem('jk-skymode', '2d'); } catch (e) {} } skyApplyMode(); if (['bb', 'gand'].includes(c.dataset.sky)) { try { const d = new Date(Date.now() + SKY.off*864e5), T = J.transitPositions(d), R = {}; J.transits(C, d).forEach(x => R[x.planet] = x); skyInfo(d, T, R); } catch (err) {} } return; } if (SKY.apply) SKY.apply(); }));
+  $('#pane').querySelectorAll('[data-sky]').forEach(c => c.addEventListener('change', () => { SKY.show[c.dataset.sky] = c.checked; if (SKY.mode === '2d' && !['rel', 'eff', 'bb', 'gand', 'tat'].includes(c.dataset.sky)) { if (SKY.apply) SKY.apply(); skyApplyMode(); return; } if (['rel', 'eff', 'bb', 'gand', 'tat'].includes(c.dataset.sky)) { store.set({rel: 'jk-skyrel', eff: 'jk-skyeff', bb: 'jk-skybb', gand: 'jk-skygand', tat: 'jk-skytat'}[c.dataset.sky], c.checked); if (SKY.mode !== '2d') { SKY.mode = '2d'; try { localStorage.setItem('jk-skymode', '2d'); } catch (e) {} } skyApplyMode(); if (['bb', 'gand', 'tat'].includes(c.dataset.sky)) { try { const d = new Date(Date.now() + SKY.off*864e5), T = J.transitPositions(d), R = {}; J.transits(C, d).forEach(x => R[x.planet] = x); skyInfo(d, T, R); } catch (err) {} } return; } if (SKY.apply) SKY.apply(); }));
   const range = $('#skyRange');
   range.addEventListener('input', () => { SKY.off = +range.value; const T = rows(); if (SKY.moveT) SKY.moveT(T); });
   $('#skyToday').addEventListener('click', () => { SKY.off = 0; range.value = 0; const T = rows(); if (SKY.moveT) SKY.moveT(T); });
@@ -7434,6 +7455,33 @@ function gandantaHTML() {
    <p><b>Traditional support:</b> a gandanta shanti puja (done once), Monday prayer or meditation, a fixed sleep routine, caring for your mother, and time near water. For anything affecting sleep, mood or the nervous system, medical care comes first.</p>` : ''}
    <p class="note">Classical rule (Parashara and the muhurta texts), traditional and untested. Gandanta depends on exact degrees, so it is only reliable with an accurate birth time and the Lahiri ayanamsa.</p></div>`;
 }
+
+// ---------- Planet elements (tattva), BPHS ch.3: Mars fire, Mercury earth, Jupiter ether, Venus water, Saturn air ----------
+const PL_TATTVA = {Sun: 'Fire', Moon: 'Water', Mars: 'Fire', Mercury: 'Earth', Jupiter: 'Ether', Venus: 'Water', Saturn: 'Air', Rahu: 'Air', Ketu: 'Fire'};
+const TATTVA = {Fire: ['🔥', 'agni', 'energy, drive, courage, digestion and body heat', '#E4572E'], Earth: ['⛰️', 'prithvi', 'stability, patience, practical sense, bones and flesh', '#7FA35A'],
+  Air: ['💨', 'vayu', 'movement, ideas, restlessness, nerves and breath', '#5DA9E9'], Water: ['💧', 'jala', 'feelings, care, adaptability, body fluids', '#3B6FB6'], Ether: ['✨', 'akasha', 'space, wisdom, faith, expansion, hearing']};
+const SIGN_TATTVA = sg => ['Fire', 'Earth', 'Air', 'Water'][sg % 4];
+const TAT_FIT = (pe, se) => pe === se ? ['at home', 'good', 'its own element: acts naturally and easily'] : pe === 'Ether' ? ['neutral', 'ok', 'ether holds all the other elements, so it mixes with any sign']
+  : ({Fire: 'Air', Air: 'Fire', Earth: 'Water', Water: 'Earth'})[pe] === se ? ['supported', 'ok', ({Fire: 'air feeds its fire', Air: 'fire gives its air warmth and purpose', Earth: 'water nourishes its earth', Water: 'earth gives its water a shape'})[pe]]
+  : ({Fire: 'Water', Water: 'Fire', Earth: 'Air', Air: 'Earth'})[pe] === se ? ['clashing', 'bad', ({Fire: 'water damps its fire', Water: 'fire boils its water', Earth: 'air scatters its earth', Air: 'earth blocks its air'})[pe]] : ['mixed', 'mixed', 'neither friendly nor opposed'];
+function tattvaBalance(K) {
+  K = K || C; const cnt = {Fire: 0, Earth: 0, Air: 0, Water: 0, Ether: 0}, sgn = {Fire: 0, Earth: 0, Air: 0, Water: 0};
+  for (const b of J.PL) { cnt[PL_TATTVA[b]]++; sgn[SIGN_TATTVA(K.P[b].sign)]++; } sgn[SIGN_TATTVA(K.lagna)]++;
+  return {cnt, sgn};
+}
+function tattvaHTML() {
+  const B = tattvaBalance(), tb = (e, n, tot) => `<div class="tat-bar"><span>${TATTVA[e][0]} ${e}</span><i style="width:${n/tot*100}%;background:${TATTVA[e][3] || '#b9a3e3'}"></i><b>${n}</b></div>`;
+  const rows = J.PL.map(b => { const pe = PL_TATTVA[b], se = SIGN_TATTVA(C.P[b].sign), fit = TAT_FIT(pe, se);
+    return `<tr><td><b style="color:${advCol(b)}">${b}</b></td><td>${TATTVA[pe][0]} <b>${pe}</b> <small class="muted">(${TATTVA[pe][1]})</small>${['Rahu', 'Ketu'].includes(b) ? '<br><small class="muted">later texts</small>' : ''}</td><td>${J.SIGNS[C.P[b].sign]}<br><small>${TATTVA[se][0]} ${se}</small></td><td>${chip(fit[0], fit[1])}<br><small>${fit[2]}</small></td><td><small>${TATTVA[pe][2]}</small></td></tr>`; }).join('');
+  const sgMost = Object.entries(B.sgn).sort((a, b) => b[1] - a[1]), sgLeast = sgMost.filter(x => x[1] === 0).map(x => x[0]);
+  return `<div class="section"><h3>Planet elements (tattva)</h3>
+   <p>Parashara (BPHS ch.3) gives each planet one of the five elements: <b>Sun and Mars fire, Moon and Venus water, Mercury earth, Jupiter ether (space), Saturn air</b>. Rahu (air) and Ketu (fire) come from later texts. A planet is most natural in a sign of its own element, helped by a friendly one (air feeds fire, water nourishes earth) and uneasy in an opposing one (water against fire, air against earth). Ether, the space that holds the rest, mixes with all.</p>
+   <div class="tablewrap"><table class="ln-t"><thead><tr><th>Planet</th><th>Its element</th><th>Sits in</th><th>Fit</th><th>What the element gives</th></tr></thead><tbody>${rows}</tbody></table></div>
+   <div class="tat-grid"><div><h4>Planets by their own element</h4>${['Fire', 'Earth', 'Air', 'Water', 'Ether'].map(e => tb(e, B.cnt[e], 9)).join('')}</div>
+   <div><h4>Signs they sit in (with the lagna)</h4>${['Fire', 'Earth', 'Air', 'Water'].map(e => tb(e, B.sgn[e], 10)).join('')}</div></div>
+   <p>Your chart leans to <b>${sgMost[0][0].toLowerCase()}</b> signs (${sgMost[0][1]} of 10)${sgLeast.length ? `, with no ${sgLeast.map(x => x.toLowerCase()).join(' or ')}` : ''}. In tradition, a strong element shows your natural style and a missing one a quality to build consciously.</p>
+   <p class="note">Classical attributions, traditional and untested. The same elements are used in Ayurveda (the three doshas) and in choosing remedies.</p></div>`;
+}
 function bhavaBalaHTML() {
   const B = bhavaBala(C), max = Math.max(...B.map(r => r.rupas)), r2 = x => (x/60).toFixed(2);
   const lvl = r => r.rank <= 4 ? ['strong', 'good'] : r.rank <= 8 ? ['medium', 'ok'] : ['weak', 'bad'];
@@ -7470,7 +7518,7 @@ function advShadbala() {
    <p class="note">Values in rupas (1 rupa = 60 virupas). The bar’s line marks the minimum. Order of strength: ${rank.map(b => `${b} ${S[b].ratio.toFixed(2)}×`).join(' › ')}.</p></div>
   <div class="section"><h3>What it means for you</h3><ul>${rank.map(line).join('')}</ul>
    <p>${weak.length ? `<b>Below minimum: ${weak.join(', ')}.</b> These are the planets whose good promises need help, so their remedies (see the Remedies tab) matter most${weak.some(b => ['malefic'].includes(C.func[b])) ? `. A weak functional malefic (${weak.filter(b => C.func[b] === 'malefic').join(', ')}) is less able to harm, so do not strengthen it` : ''}.` : 'Every planet meets its minimum strength.'} The strongest planet, <b>${rank[0]}</b>, gives the clearest results in its dasa and antardasa.</p>
-   <p class="note">Simplified. Included: exaltation, the seven-varga dignity (by natural friendships), odd/even signs, angles, decanates, directional strength, day/night, lunar phase, declination (ayana), speed and retrogression, natural strength and aspects. Left out: the minor time strengths (tribhaga, year, month, day and hora lords) and planetary war. So totals can differ by up to about one rupa from software such as Jagannatha Hora; the order of strength is usually close.</p></div>${bhavaBalaHTML()}${combinedHTML()}${gandantaHTML()}`;
+   <p class="note">Simplified. Included: exaltation, the seven-varga dignity (by natural friendships), odd/even signs, angles, decanates, directional strength, day/night, lunar phase, declination (ayana), speed and retrogression, natural strength and aspects. Left out: the minor time strengths (tribhaga, year, month, day and hora lords) and planetary war. So totals can differ by up to about one rupa from software such as Jagannatha Hora; the order of strength is usually close.</p></div>${bhavaBalaHTML()}${combinedHTML()}${gandantaHTML()}${tattvaHTML()}`;
 }
 const SB_NAME = {sthana: 'position (sthana)', dig: 'direction (dig)', kala: 'time of birth (kala)', cheshta: 'motion (cheshta)', drik: 'aspects (drik)'};
 const SB_MAX = {sthana: 330, dig: 60, kala: 240, cheshta: 60};
