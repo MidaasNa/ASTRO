@@ -4708,6 +4708,82 @@ const NAK_STORY = [
       'In the Bhagavata Purana, King Kakudmi took his daughter Revati to Brahma’s world to ask whom she should marry. While they waited for a song to finish, ages passed on earth. Brahma sent them back to marry her to Balarama, Krishna’s elder brother.',
       'Revati closes the circle of the 27 stars. It gives gentleness, kindness, safe journeys and a nature that cares for others.']}
 ];
+// ---------- nakshatra extras: looking direction, what each star rules, birth-star sketch (written for this app from common traditional descriptions) ----------
+// classical muhurta grouping: 9 upward-looking (urdhva-mukha), 9 downward-looking (adho-mukha), 9 sideways/forward-looking (tiryak-mukha)
+const NAK_LOOK = ['side','down','down','up','side','up','side','up','down','down','down','up','side','side','side','down','side','side','down','down','up','up','up','up','down','up','side'];
+const LOOK_TXT = {
+  up: ['Upward-looking (urdhva-mukha)', 'things that rise or are raised: starting a building above ground, putting up a roof or flag, planting trees, coronations, promotions and ceremonies of honour'],
+  down: ['Downward-looking (adho-mukha)', 'things that go down or in: digging wells and foundations, mining, laying pipes, storage, research into hidden matters and starting deep study'],
+  side: ['Sideways / forward-looking (tiryak-mukha)', 'things that move along the ground: journeys, roads, vehicles, ploughing, trade, sending goods and starting anything that travels']};
+// who and what each star "rules" in the classical lists (Brihat Samhita's chapter on the nakshatras and later muhurta texts), in plain words
+const NAK_RULES = [
+ 'horses and riders, transport, physicians and healers, quick traders and attendants',
+ 'heavy or hard work, butchery and leather, dealings with death and endings, grain and seeds',
+ 'fire and cooking, metal and blades, barbers, potters, priests who keep the sacred fire, and white flowers',
+ 'farmers, cattle, merchants, people of wealth and position, rulers, water creatures and growing things',
+ 'forests and their animals, fragrances, clothes, gems, musicians, lovers and messengers',
+ 'storms and chemicals, sharp or destructive work, hunters, risk-takers and people who break things down to rebuild',
+ 'merchants and artisans, the generous and truthful, homes, returning travellers and good grains',
+ 'grains such as rice, wheat and barley, sugar cane, advisers and ministers, teachers and religious work',
+ 'snakes and poisons, medicines, roots and tubers, cunning or secret work, and people who dig under the surface',
+ 'ancestors and old families, granaries, rulers and their courts, traditions and inheritances',
+ 'pleasure, music and arts, young people, sellers of salt, honey and oils, and romance',
+ 'patrons and benefactors, contracts and agreements, kings and gentle rulers, honest dealing',
+ 'craftspeople and artisans, traders, carriers and drivers, elephants, and anyone clever with their hands',
+ 'designers, painters, jewellers, builders and architects, clothes and ornaments, and those who make things beautiful',
+ 'birds, wind and movement, independent traders, travelling merchants, ascetics and seed-sellers',
+ 'red flowers and fruits, sesame and cotton, people who strive for one goal, and worship of fire',
+ 'friends and allies, people who travel, honest workers, groups and societies, and anything done together',
+ 'elders and chiefs, protectors, people of courage and pride, guards and police',
+ 'roots and medicines, herbs and fruits, doctors and people who dig to the bottom of things',
+ 'water and boats, fish and sea produce, flowers and fruit, people who are gentle but determined',
+ 'leaders and wrestlers, elephants and horses, soldiers, the righteous and those who finish what others began',
+ 'listeners and learned people, travellers, those devoted to Vishnu, the truthful and the steady',
+ 'wealth and music, drums and instruments, the rich and generous, friends of many',
+ 'water and those who work with it, healers and medicines, nets, fishing, hunting and secrets',
+ 'fire rituals, herdsmen, the fierce and austere, and those who serve with intensity',
+ 'priests, holy men, givers of charity, rain and deep water, and the patient and wise',
+ 'water products, fruits and flowers, salt and gems, sailors and traders, shepherds and protectors'];
+// birth-star sketch: [strengths, watch-outs, work that tends to suit]
+const NAK_PERS = [
+ ['Quick, active and helpful; first to start things; a natural healer or rescuer with a youthful, open manner.', 'Impatience, starting more than is finished, and taking criticism badly.', 'medicine and therapy, emergency work, sport, transport, anything that needs speed'],
+ ['Strong-willed, responsible and able to carry heavy loads; honest about hard truths; creative.', 'Extremes of indulgence and restraint, jealousy, and holding grudges.', 'management of serious matters, law, finance, birth and end-of-life care, the arts'],
+ ['Sharp, honest and protective; cuts through confusion; proud of standards and quick to act.', 'A cutting tongue, temper, and impatience with people who are slower.', 'cooking, engineering, defence, teaching, editing, any work that needs precision'],
+ ['Warm, attractive and steady; loves comfort, beauty and growing things; good with people.', 'Possessiveness, love of luxury, and stubbornness when feelings are hurt.', 'agriculture, food, fashion, the arts, property and hospitality'],
+ ['Curious, gentle and searching; enjoys learning, travel and conversation; a quick mind.', 'Restlessness, suspicion and never feeling settled.', 'research, writing, travel, sales, music and teaching'],
+ ['Intense, thoughtful and ready to tear down and rebuild; feels deeply and learns through storms.', 'Emotional storms, harsh words in anger, and dwelling on loss.', 'science and technology, research, crisis work, medicine, anything involving change'],
+ ['Kind, hopeful and forgiving; returns to the good after every setback; loves home and family.', 'Being too easily satisfied, and giving others too many second chances.', 'teaching, counselling, travel, writing and homemaking'],
+ ['Nourishing, dutiful and dependable; often the support of a family or group; respects tradition.', 'Rigidity, worry and carrying everyone else’s load.', 'teaching, advising, food and care work, religious or charitable work, government'],
+ ['Perceptive, clever and persuasive; understands hidden motives; good with words and strategy.', 'Suspicion, manipulation and holding on too tightly.', 'psychology, research, medicine and pharmacy, politics and negotiation'],
+ ['Dignified, loyal to family and tradition; a natural leader who wants respect.', 'Pride, arrogance and needing recognition.', 'leadership, administration, history and heritage, ancestral or family businesses'],
+ ['Warm, sociable and creative; enjoys pleasure, art and romance; generous to friends.', 'Laziness, vanity and over-indulgence.', 'the arts, entertainment, design, hospitality, relationship work'],
+ ['Kind, reliable and generous; keeps promises; a helpful friend and partner.', 'Over-giving, then expecting gratitude; pride in being helpful.', 'management, social work, contracts, government and partnerships'],
+ ['Skilled with the hands, practical and witty; resourceful and quick to find a way.', 'Restlessness, nervousness and a temptation to cut corners.', 'crafts, healing, trade, writing, any hands-on skill'],
+ ['Artistic and stylish; a maker and designer with a strong sense of beauty and order.', 'Vanity, self-absorption and being hard on others’ taste.', 'architecture, design, jewellery, engineering, fashion and photography'],
+ ['Independent, flexible and fair; moves with the wind and finds a way through people and places.', 'Indecision, restlessness and dislike of being tied down.', 'trade, business, law, travel, diplomacy and independent work'],
+ ['Goal-driven and determined; works hard for what it wants and usually gets there.', 'Single-mindedness that turns into jealousy, frustration or rivalry.', 'leadership, politics, research, any long campaign or competition'],
+ ['Friendly, loyal and devoted; builds groups and keeps friendships for life; disciplined.', 'Moodiness, possessiveness and hiding hurt feelings.', 'organisations, teamwork, travel, counselling and foreign links'],
+ ['Protective, capable and responsible; the eldest in spirit; takes charge in a crisis.', 'Pride, secrecy and feeling unappreciated.', 'management, security and protection, medicine, administration'],
+ ['Searching for the root of things; philosophical, direct and brave.', 'Restless dissatisfaction, harshness and burning bridges.', 'research, medicine and herbs, investigation, philosophy'],
+ ['Confident, persuasive and hopeful; gets energy from causes and refuses to give up.', 'Stubbornness, overconfidence and arguing for the sake of winning.', 'law, teaching, public speaking, shipping and water-related work'],
+ ['Principled, patient and responsible; slow to start but finishes well; respected for integrity.', 'Rigidity and carrying too many duties alone.', 'leadership, government, law, management and long-term projects'],
+ ['A good listener and learner; steady, respectful and careful with knowledge.', 'Over-sensitivity to what others say, and holding on to criticism.', 'teaching, counselling, media, music, languages and service'],
+ ['Generous, musical and energetic; enjoys wealth and shares it; good in groups.', 'Restlessness, show and impatience in relationships.', 'music and performance, finance, property, sport and group work'],
+ ['Independent, private and truthful; a healer and problem-solver who likes solitude.', 'Secrecy, loneliness and stubborn opinions.', 'medicine and healing, research, technology, astrology and science'],
+ ['Idealistic, intense and spiritual; feels strongly about right and wrong.', 'Anxiety, extremes of mood and harshness when frustrated.', 'teaching, research, occult or spiritual work, charity and reform'],
+ ['Calm, wise and patient; good under pressure; kind and self-controlled.', 'Slowness, withdrawal and keeping problems to itself.', 'counselling, teaching, charity, finance and spiritual work'],
+ ['Gentle, caring and protective; sees the best in people and looks after the weak; often artistic or musical.', 'Over-sensitivity, taking on others’ burdens, and expecting more care than is given.', 'care work, teaching and child care, travel, animal care, the arts and service']];
+function nakLookHTML(n) { const L = LOOK_TXT[NAK_LOOK[n]]; return `<b>${L[0]}</b>, good for ${L[1]}.`; }
+function nakPersHTML(n, who) {
+  const P = NAK_PERS[n];
+  return `<p><b>Strengths:</b> ${esc(P[0])}</p><p><b>Watch for:</b> ${esc(P[1])}</p><p><b>Work that tends to suit:</b> ${esc(P[2])}.</p>${who ? `<p class="muted">${who}</p>` : ''}`;
+}
+function birthStarHTML() {
+  const n = Math.floor(C.P.Moon.lon / (360/27)) % 27, N = J.NAKS[n];
+  const ln = Math.floor(C.L.lon / (360/27)) % 27;
+  return `<article><h3>Your birth star: ${N[0]}</h3>${nakPersHTML(n, 'A general sketch of people with the Moon in this nakshatra. The rest of the chart (lagna, aspects and dasas) changes how much of it fits.')}
+   <p class="note">In the classical lists ${N[0]} rules over ${esc(NAK_RULES[n])}. ${N[0]} is ${nakLookHTML(n).replace(/^<b>([^<]+)<\/b>/, (m, t) => '<b>' + t[0].toLowerCase() + t.slice(1) + '</b>')} Your lagna star is <b>${J.NAKS[ln][0]}</b>.</p></article>`;
+}
 function skyNakPage(n) {
   const box = $('#skyBox') || document.body; let pg = $('#nakPage');
   if (!pg) { pg = document.createElement('div'); pg.id = 'nakPage'; pg.className = 'nak-page'; pg.setAttribute('role', 'dialog'); pg.setAttribute('aria-modal', 'true'); box.appendChild(pg);
@@ -4725,6 +4801,9 @@ function skyNakPage(n) {
     <h3>The story</h3>${S.s.map(x => `<p>${esc(x)}</p>`).join('')}
     <h3>The four padas</h3><div class="pada-grid">${[0, 1, 2, 3].map(i => { const F = padaFacts(n*4 + i); return `<button type="button" class="pada-card" data-pada="${n*4 + i}"><b>Pada ${i + 1}</b> “${F.syl}”<span>${J.SIGNS[F.nav]} navamsa · ${F.purush}${F.varg ? ' · vargottama' : ''}${F.push ? ' · pushkara' : ''}${F.gand ? ' · gandanta' : ''}</span></button>`; }).join('')}</div>
     <h3>Theme</h3><p>${esc(th[1])[0].toUpperCase() + esc(th[1]).slice(1)}.</p><h3>Good for</h3><p>${esc(S.good)[0].toUpperCase() + esc(S.good).slice(1)}.</p>
+    <h3>Looking direction</h3><p>${nakLookHTML(n)}</p>
+    <h3>What it rules</h3><p>In the classical lists ${N[0]} rules over ${esc(NAK_RULES[n])}.</p>
+    <h3>People born under this star</h3>${nakPersHTML(n, 'A general sketch for the Moon in this nakshatra, written from common traditional descriptions. The rest of the chart changes how much of it fits.')}
     <h3>In your chart</h3><div class="nak-chart">${skyNakHTML(n, true)}</div>
     <p class="sky-note">Stories retold briefly from the Vedic, Puranic and Tamil temple traditions; versions differ between regions and texts.</p></div>`;
   pg.querySelectorAll('[data-nk]').forEach(b => b.addEventListener('click', () => skyNakPage(+b.dataset.nk)));
@@ -6812,7 +6891,7 @@ function tOverview() {
   const hard = C.yogas.filter(y => y.strength === 'challenging');
   const strongP = J.PL.filter(b => J.verdict(C, b)[1] === 'good'), weakP = J.PL.filter(b => J.verdict(C, b)[1] === 'bad');
   return challengesSection() + `<p class="lead">A first reading of the three references the book calls the “tripod of life”: lagna (body and true self), Moon (mind) and Sun (soul). Then the atma karaka and how the world perceives you.</p>
-  <div class="ov">${items.map(i => `<article><h3>${esc(i.h)}</h3><p>${esc(i.t)}</p></article>`).join('')}
+  <div class="ov">${items.map(i => `<article><h3>${esc(i.h)}</h3><p>${esc(i.t)}</p></article>`).join('')}${birthStarHTML()}
   <article><h3>At a glance</h3><p>${strongP.length ? `<b>Strongest planets:</b> ${strongP.join(', ')}. ` : ''}${weakP.length ? `<b>Needing support:</b> ${weakP.join(', ')}. ` : ''}${top.length ? `<b>Notable yogas:</b> ${top.map(y => y.name).join(', ')}. ` : ''}${hard.length ? `<b>Watch:</b> ${hard.map(y => y.name).join(', ')}.` : ''}</p>
   <p class="note"><a href="#" data-goto="planets">Read each planet’s effects</a> · <a href="#" data-goto="remedies">See remedies</a></p></article></div>`;
 }
