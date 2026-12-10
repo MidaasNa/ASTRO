@@ -310,6 +310,8 @@ article.ev.ev-bad{border-left:4px solid var(--bad)}
 .poru-main{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin:8px 0 14px}.poru-mc{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--panel)}
 .poru-mc.good{border-left-color:var(--good)}.poru-mc.mixed{border-left-color:var(--mixed)}.poru-mc.bad{border-left-color:var(--bad)}.poru-mc p{margin:6px 0 0;font-size:14px}.poru-mh{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.poru-key td{background:var(--accent-soft)}
 @media (max-width:640px){.poru-pair{grid-template-columns:1fr}}
+.kar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px;margin:10px 0}.kar-c{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--panel)}
+.kar-c.good{border-left-color:var(--good)}.kar-c.mixed{border-left-color:var(--mixed)}.kar-c.bad{border-left-color:var(--bad)}.kar-c p{margin:6px 0 0;font-size:14px}.kar-h{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.kar-p{margin-left:auto;font-weight:600}.kar-r{background:var(--panel-2);border-radius:6px;padding:6px 8px}.kar-rel{padding-left:18px}.kar-rel li{margin:4px 0}
 .aspguide{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 .ag-rules{font-size:13.5px} .ag-rules ul{margin:4px 0 6px 18px;padding:0}
 .ag-pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0} .ag-pick span{font-size:12.5px;color:var(--muted);margin-right:2px}
@@ -6907,6 +6909,54 @@ function tOverview() {
   <p class="note"><a href="#" data-goto="planets">Read each planet’s effects</a> · <a href="#" data-goto="remedies">See remedies</a></p></article></div>`;
 }
 // per-planet remedies (ch.34): strengthen planets good for you, support neutral ones, soften/pacify the rest
+// ---------- Chara karaka effects and remedies (Jaimini; 8-karaka scheme as used in the table) ----------
+const KAR_ROLE = {
+ AK: ['Atma karaka · the soul', 'Your soul’s main lesson and what you most need to master in this life. Its planet shows the nature of that lesson; its house shows where life keeps testing and teaching you.',
+      'Make this planet’s good qualities a daily practice; it is the remedy for everything else in the chart. A few minutes of prayer or meditation each day.'],
+ AmK: ['Amatya karaka · career and advisors', 'How you work and earn, the kind of role that suits you, and the advisors and bosses you meet.',
+      'Respect your bosses and mentors; keep learning one practical skill a year; do your work to a high standard even when no one checks.'],
+ BK: ['Bhratri karaka · siblings, courage and guides', 'Brothers and sisters, close friends who act like siblings, your courage and, in some traditions, your guru.',
+      'Stay in touch with and help your siblings or cousins; thank the people who guided you; take on one brave task you have been avoiding.'],
+ MK: ['Matri karaka · mother and home', 'Your mother, the home, emotional security and early education.',
+      'Spend time with your mother or an elderly woman in the family; touch her feet or ask for her blessing; keep the home peaceful.'],
+ PiK: ['Pitri karaka · father and elders', 'Your father, father figures, ancestors and the family’s dharma.',
+      'Honour your father or his memory; offer water or food for the ancestors (tarpanam) on new-Moon days; respect elders and teachers.'],
+ PK: ['Putra karaka · children and creativity', 'Children, students, creativity and the intelligence you pass on.',
+      'Spend unhurried time teaching or playing with children; support a child’s education; finish a creative project.'],
+ GK: ['Jnaati karaka · obstacles, rivals and illness', 'Where opposition, disputes, debts and health problems tend to come from. Facing it well makes you stronger.',
+      'Settle disputes early and avoid court cases; keep debts small; get a yearly health check, especially for this planet’s body areas; serve the sick or the poor.'],
+ DK: ['Dara karaka · spouse and partners', 'The nature of your wife or husband, and of business partners.',
+      'Thank your spouse openly and often; do something for them on Fridays without being asked; pray or sit quietly together once a week.']};
+// what each planet brings when it takes a karaka role
+const KAR_PL = {Sun: ['authority, pride and principle', 'ego clashes and rigidity', 'heart, eyes, bones'], Moon: ['care, feeling and sensitivity', 'moods and worry', 'mind, sleep, fluids, chest'],
+ Mars: ['energy, courage and directness', 'anger, haste and conflict', 'blood, muscles, injuries, surgery'], Mercury: ['intelligence, speech and business sense', 'nervousness and overthinking', 'nerves, skin, speech'],
+ Jupiter: ['wisdom, ethics and generosity', 'excess, overconfidence and weight', 'liver, fat, weight, sugar'], Venus: ['love, comfort, art and grace', 'indulgence and dependence', 'kidneys, reproductive system, sugar'],
+ Saturn: ['duty, discipline and endurance', 'delay, fear and heaviness', 'joints, teeth, chronic and long illnesses'], Rahu: ['ambition, the new, the foreign and the unusual', 'restlessness, obsession and confusion', 'unclear or hard-to-diagnose problems, allergies'],
+ Ketu: ['detachment, insight and spirituality', 'withdrawal and sudden breaks', 'hidden problems, wounds']};
+const KAR_REL = d => ({1: ['together in one sign', 'good'], 5: ['in trine (5th/9th): harmonious', 'good'], 9: ['in trine (5th/9th): harmonious', 'good'], 4: ['in a kendra (4th/10th): supportive', 'good'], 10: ['in a kendra (4th/10th): supportive', 'good'],
+  7: ['opposite (7th): complementary but pulling', 'mixed'], 3: ['3rd/11th apart: cooperative', 'good'], 11: ['3rd/11th apart: cooperative', 'good'], 2: ['2nd/12th apart: mixed', 'mixed'], 12: ['2nd/12th apart: mixed', 'mixed'],
+  6: ['6th/8th apart: friction to work through', 'bad'], 8: ['6th/8th apart: friction to work through', 'bad']})[d];
+function karakaHTML() {
+  const P = C.P, hf = (a, b) => ((b - a + 12) % 12) + 1, K = {}; C.karakas.forEach(k => { K[k.code] = k.planet; });
+  const strong = b => { const p = P[b], sc = (PRED_DIG[p.dignity] || 0) - ([6, 8, 12].includes(p.house) ? 1 : 0) - (p.combust ? 1.5 : 0); return sc >= 1 ? ['strong', 'good'] : sc <= -1 ? ['needs support', 'bad'] : ['average', 'mixed']; };
+  const cards = C.karakas.map(k => {
+    const b = k.planet, p = P[b], R = KAR_ROLE[k.code], F = KAR_PL[b], st = strong(b), d = J.PD[b];
+    let eff = `${b} brings ${F[0]} to this role; the risk is ${F[1]}. It sits in your ${J.ORD(p.house)} house (${J.HOUSE[p.house].n.toLowerCase()}), in ${J.SIGNS[p.sign]}${p.dignity ? ', ' + (PRED_DIGW[p.dignity] || p.dignity) : ''}${p.retro && !['Rahu', 'Ketu'].includes(b) ? ', retrograde (results come after revisiting and redoing)' : ''}.`;
+    if (k.code === 'AK' && p.deg > 29) eff += p.sign % 4 === 3 ? ' It is in the last degree of a water sign (gandanta): an intense, restless soul that settles through spiritual practice.' : ' It is in the last degree of its sign: a soul in transition, restless until it finds its direction.';
+    if (k.code === 'AK' && p.vargottama) eff += ' It is vargottama (same sign in the navamsa), so the soul is consistent and strong at its core.';
+    if (k.code === 'GK') eff += ` Watch ${F[2]}. A strong GK brings strong opponents but also the means to beat them; a weak one brings smaller but nagging troubles.`;
+    const rem = `${R[2]} For ${b}: ${d.deed}${['Rahu', 'Ketu'].includes(b) ? '' : ` on ${d.day}s`}.`;
+    return `<div class="kar-c ${st[1]}"><div class="kar-h"><b>${k.code}</b> · ${R[0]} <span class="kar-p">${pdot(b)}${b}</span> ${chip(st[0], st[1])}</div>
+      <p class="muted">${R[1]}</p><p>${esc(eff)}</p><p class="kar-r"><b>Remedy:</b> ${esc(rem)}</p></div>`;
+  }).join('');
+  const rel = (a, b, what) => { if (!K[a] || !K[b]) return ''; const r = KAR_REL(hf(P[K[a]].sign, P[K[b]].sign)); return `<li>${chip(r[1] === 'good' ? 'helps' : r[1] === 'bad' ? 'friction' : 'mixed', r[1])} <b>${what}</b>: ${K[a]} (${a}) and ${K[b]} (${b}) are ${r[0]}.</li>`; };
+  const ak = K.AK, gk = K.GK, gkHits = gk && ak && (P[gk].sign === P[ak].sign || (C.grahaAspects[P[ak].sign] || []).includes(gk));
+  return `<div class="section"><h3>What your karakas mean for you</h3>
+   <p>In Jaimini astrology the planet furthest through its sign becomes the soul (AK), and the others take the remaining roles in order down to the spouse (DK). Each card says what the role covers, how its planet plays it in your chart, and a simple remedy.</p>
+   <ul class="kar-rel">${rel('AK', 'DK', 'Soul and spouse')}${rel('AK', 'AmK', 'Soul and career')}${rel('AK', 'PK', 'Soul and children')}${gkHits ? `<li>${chip('test', 'mixed')} <b>Obstacles touch the soul</b>: ${gk} (GK) ${P[gk].sign === P[ak].sign ? 'sits with' : 'aspects'} ${ak} (AK), so your struggles are also your main teachers.</li>` : ''}</ul>
+   <div class="kar-grid">${cards}</div>
+   <p class="note">Some astrologers use seven karakas (dropping Rahu and the putra karaka). Remedies are free or low-cost everyday practices; no fasting is needed. Traditional, untested.</p></div>`;
+}
 function planetRemedy(b) {
   const P = C.P, p = P[b], d = J.PD[b], f = C.func[b], lagL = J.SIGN_LORD[C.lagna];
   const good = ['benefic','yogakaraka'].includes(f) || b === lagL;
@@ -8298,6 +8348,7 @@ function tDetails() {
    <div><div class="k">Yoga</div><div class="v">${pc.yoga[0]}</div><div class="s">${pc.yoga[1]}</div></div>
    <div><div class="k">Karana</div><div class="v">${pc.karana}</div><div class="s">half of a tithi</div></div>
   </div><p class="note">The weekday runs from sunrise to sunrise. ${pc.sunrise ? `Sunrise before birth: ${pc.sunrise.toLocaleString('en-GB',{timeZone:'UTC',hour:'2-digit',minute:'2-digit'})} UTC.` : ''}</p></div>
+  ${karakaHTML()}
   <div class="section"><h3>Chara karakas</h3><div class="tablewrap"><table><thead><tr><th>Karaka</th><th>Planet</th><th>Advancement</th><th>Signifies</th></tr></thead><tbody>
    ${C.karakas.map(k => `<tr><td>${k.code}</td><td>${k.planet}</td><td class="mono">${J.fmtDeg(k.adv)}</td><td>${k.full}</td></tr>`).join('')}</tbody></table></div></div>
   <div class="section"><h3>Arudha padas</h3><div class="tablewrap"><table><thead><tr><th>Pada</th><th>Sign</th><th>Shows</th></tr></thead><tbody>
