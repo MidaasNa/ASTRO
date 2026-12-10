@@ -303,6 +303,13 @@ article.ev.ev-bad{border-left:4px solid var(--bad)}
 .rpt-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;margin:10px 0 4px;font-size:14px}.rpt-bar .btn{padding:6px 12px}.rpt-msg{flex-basis:100%;text-align:right}
 @media print{.rpt-bar{display:none}}
 .plnak{margin-top:22px}.plnak-t td{vertical-align:top}.good-t{color:var(--good)}.bad-t{color:var(--bad)}
+.poru-pick{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}.poru-pick label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}.poru-pick select{margin-right:4px}
+.poru-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}.poru-p{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.poru-score{display:flex;gap:16px;align-items:center;background:var(--accent-soft);border-radius:10px;padding:10px 14px;margin:12px 0}.poru-num{font-family:var(--display);font-size:38px;line-height:1}.poru-num small{font-size:16px;color:var(--muted)}.poru-score p{margin:0}
+.poru-t td{vertical-align:top}.poru-sum{display:grid;gap:6px;margin:8px 0}.poru-sum p{margin:0}
+.poru-main{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin:8px 0 14px}.poru-mc{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--panel)}
+.poru-mc.good{border-left-color:var(--good)}.poru-mc.mixed{border-left-color:var(--mixed)}.poru-mc.bad{border-left-color:var(--bad)}.poru-mc p{margin:6px 0 0;font-size:14px}.poru-mh{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.poru-key td{background:var(--accent-soft)}
+@media (max-width:640px){.poru-pair{grid-template-columns:1fr}}
 .aspguide{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 .ag-rules{font-size:13.5px} .ag-rules ul{margin:4px 0 6px 18px;padding:0}
 .ag-pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0} .ag-pick span{font-size:12.5px;color:var(--muted);margin-right:2px}
@@ -749,6 +756,7 @@ footer{margin-top:42px;padding-top:16px;border-top:1px solid var(--line);font-si
     <button role="tab" data-t="details" aria-selected="false">Chart details</button>
     <button role="tab" data-t="sky3d" aria-selected="false">Sky wheel</button>
     <button role="tab" data-t="advanced" aria-selected="false">Advanced</button>
+    <button role="tab" data-t="porutham" aria-selected="false">Porutham</button>
     <button role="tab" data-t="company" aria-selected="false">Company chart</button>
     <button role="tab" data-t="learn" aria-selected="false">Learn astrology</button>
   </nav>
@@ -6181,7 +6189,7 @@ function skyBuild(rows, range) {
   SKY.raf = requestAnimationFrame(loop);
 }
 function renderTab() {
-  const f = {events: tEvents, money: tMoney, overview: tOverview, predict: tPredict, houses: tHouses, planets: tPlanets, yogas: tYogas, aspects: tAspects, dasas: tDasas, transits: tTransits, remedies: tRemedies, details: tDetails, learn: tLearn, sky3d: tSky3D, advanced: tAdvanced, company: tCompany}[tab];
+  const f = {events: tEvents, money: tMoney, overview: tOverview, predict: tPredict, houses: tHouses, planets: tPlanets, yogas: tYogas, aspects: tAspects, dasas: tDasas, transits: tTransits, remedies: tRemedies, details: tDetails, learn: tLearn, sky3d: tSky3D, advanced: tAdvanced, porutham: tPorutham, company: tCompany}[tab];
   skyStop();
   try { $('#pane').innerHTML = f(); } catch (err) { console.error(err); $('#pane').innerHTML = `<p class="err">This tab hit an error (${esc(err.message)}). The rest of the app still works; please report it.</p>`; return; }
   if (tab === 'transits') { initTransit(); applyTStr(); }
@@ -6191,6 +6199,7 @@ function renderTab() {
   if (tab === 'sky3d') initSky3D();
   if (tab === 'advanced') wireAdvanced();
   if (tab === 'company') wireCompany();
+  if (tab === 'porutham') wirePoru();
   enhanceTables();
   $('#pane').querySelectorAll('[data-mm]').forEach(b => b.addEventListener('click', () => { moneyMonths = +b.dataset.mm; renderTab(); }));
   $('#pane').querySelectorAll('[data-aspscope]').forEach(b => b.addEventListener('click', () => { aspScope = b.dataset.aspscope; renderTab(); }));
@@ -7721,18 +7730,33 @@ function tattvaBalance(K) {
   for (const b of J.PL) { cnt[PL_TATTVA[b]]++; sgn[SIGN_TATTVA(K.P[b].sign)]++; } sgn[SIGN_TATTVA(K.lagna)]++;
   return {cnt, sgn};
 }
+// element remedies: free, everyday ways to feed a planet's element (Ayurveda-style balancing). Kept gentle: no fasting, no forceful breathing.
+const TAT_REM = {
+  Fire: 'Sit in early-morning sunlight for 10 to 15 minutes; light a ghee or oil lamp at dusk; eat warm, freshly cooked food with a little ginger or pepper; take a brisk daily walk.',
+  Water: 'Drink enough water through the day; water a tulsi or other plant each morning; spend quiet time near water; keep a calm evening routine and regular sleep.',
+  Earth: 'Walk barefoot on grass or soil; do some gardening; keep fixed times for meals and sleep; finish one practical task before starting the next.',
+  Air: 'Practise slow, gentle breathing (in for 4, out for 6) for a few minutes; walk in fresh, open air; keep a simple daily plan so the mind does not scatter.',
+  Ether: 'Spend a few minutes in silence; listen to or chant a mantra; keep your living space uncluttered.'};
+const TAT_PL_REM = {Sun: 'offer water to the rising Sun', Moon: 'keep a Monday evening calm with your mother or family', Mars: 'chant Hanuman Chalisa on Tuesdays', Mercury: 'feed green leaves to a cow or plant green herbs',
+  Jupiter: 'respect teachers and elders, and read a few lines of scripture on Thursdays', Venus: 'keep your home and clothes clean and pleasant, and show appreciation on Fridays', Saturn: 'help a worker or an elderly person on Saturdays',
+  Rahu: 'chant “Om Raam Rahave Namah” or a Durga prayer', Ketu: 'chant a Ganesha prayer'};
+function tatRemHTML(b, pe, fit) {
+  if (fit[1] === 'good' || fit[0] === 'supported') return `<small class="muted">None needed: the sign already suits it.</small>`;
+  if (fit[0] === 'neutral') return `<small class="muted">None needed. To support it anyway: ${TAT_REM.Ether.toLowerCase()}</small>`;
+  return `<small><b>${fit[0] === 'clashing' ? 'Feed its ' : 'Lightly feed its '}${pe.toLowerCase()}:</b> ${TAT_REM[pe]} Also ${TAT_PL_REM[b]}.</small>`;
+}
 function tattvaHTML() {
   const B = tattvaBalance(), tb = (e, n, tot) => `<div class="tat-bar"><span>${TATTVA[e][0]} ${e}</span><i style="width:${n/tot*100}%;background:${TATTVA[e][3] || '#b9a3e3'}"></i><b>${n}</b></div>`;
   const rows = J.PL.map(b => { const pe = PL_TATTVA[b], se = SIGN_TATTVA(C.P[b].sign), fit = TAT_FIT(pe, se);
-    return `<tr><td><b style="color:${advCol(b)}">${b}</b></td><td>${TATTVA[pe][0]} <b>${pe}</b> <small class="muted">(${TATTVA[pe][1]})</small>${['Rahu', 'Ketu'].includes(b) ? '<br><small class="muted">later texts</small>' : ''}</td><td>${J.SIGNS[C.P[b].sign]}<br><small>${TATTVA[se][0]} ${se}</small></td><td>${chip(fit[0], fit[1])}<br><small>${fit[2]}</small></td><td><small>${TATTVA[pe][2]}</small></td></tr>`; }).join('');
+    return `<tr><td><b style="color:${advCol(b)}">${b}</b></td><td>${TATTVA[pe][0]} <b>${pe}</b> <small class="muted">(${TATTVA[pe][1]})</small>${['Rahu', 'Ketu'].includes(b) ? '<br><small class="muted">later texts</small>' : ''}</td><td>${J.SIGNS[C.P[b].sign]}<br><small>${TATTVA[se][0]} ${se}</small></td><td>${chip(fit[0], fit[1])}<br><small>${fit[2]}</small></td><td><small>${TATTVA[pe][2]}</small></td><td>${tatRemHTML(b, pe, fit)}</td></tr>`; }).join('');
   const sgMost = Object.entries(B.sgn).sort((a, b) => b[1] - a[1]), sgLeast = sgMost.filter(x => x[1] === 0).map(x => x[0]);
   return `<div class="section"><h3>Planet elements (tattva)</h3>
    <p>Parashara (BPHS ch.3) gives each planet one of the five elements: <b>Sun and Mars fire, Moon and Venus water, Mercury earth, Jupiter ether (space), Saturn air</b>. Rahu (air) and Ketu (fire) come from later texts. A planet is most natural in a sign of its own element, helped by a friendly one (air feeds fire, water nourishes earth) and uneasy in an opposing one (water against fire, air against earth). Ether, the space that holds the rest, mixes with all.</p>
-   <div class="tablewrap"><table class="ln-t"><thead><tr><th>Planet</th><th>Its element</th><th>Sits in</th><th>Fit</th><th>What the element gives</th></tr></thead><tbody>${rows}</tbody></table></div>
+   <div class="tablewrap"><table class="ln-t"><thead><tr><th>Planet</th><th>Its element</th><th>Sits in</th><th>Fit</th><th>What the element gives</th><th>Remedy</th></tr></thead><tbody>${rows}</tbody></table></div>
    <div class="tat-grid"><div><h4>Planets by their own element</h4>${['Fire', 'Earth', 'Air', 'Water', 'Ether'].map(e => tb(e, B.cnt[e], 9)).join('')}</div>
    <div><h4>Signs they sit in (with the lagna)</h4>${['Fire', 'Earth', 'Air', 'Water'].map(e => tb(e, B.sgn[e], 10)).join('')}</div></div>
    <p>Your chart leans to <b>${sgMost[0][0].toLowerCase()}</b> signs (${sgMost[0][1]} of 10)${sgLeast.length ? `, with no ${sgLeast.map(x => x.toLowerCase()).join(' or ')}` : ''}. In tradition, a strong element shows your natural style and a missing one a quality to build consciously.</p>
-   <p class="note">Classical attributions, traditional and untested. The same elements are used in Ayurveda (the three doshas) and in choosing remedies.</p></div>`;
+   <p class="note">Classical attributions, traditional and untested. The same elements are used in Ayurveda (the three doshas) and in choosing remedies. The remedies here are free everyday habits that feed the planet’s element; they are not medical treatment. With epilepsy, avoid forceful or fast breathing practices (such as kapalabhati or bhastrika) and fasting.</p></div>`;
 }
 function bhavaBalaHTML() {
   const B = bhavaBala(C), max = Math.max(...B.map(r => r.rupas)), r2 = x => (x/60).toFixed(2);
@@ -8074,6 +8098,138 @@ function coRules(K) {
   const rx = ['Mercury', 'Venus', 'Mars'].filter(b => P[b].retro);
   out.push([rx.length ? 'bad' : 'good', rx.length ? `${rx.join(', ')} retrograde: the book says to avoid personal-planet retrogrades.` : 'Mercury, Venus and Mars are all direct.']);
   return out;
+}
+// ---------- Porutham: the ten traditional Tamil marriage-matching checks from the two birth stars ----------
+const PORU = Object.assign({b: null, g: 'cur', bm: [20, 4], gm: [26, 4]}, store.get('jk-poru') || {});
+const PORU_GANA = ['D','M','R','M','D','M','D','D','R','R','M','M','D','R','D','R','D','R','R','M','M','D','R','R','M','M','D'];
+const GANA_N = {D: 'Deva', M: 'Manushya', R: 'Rakshasa'};
+const PORU_YONI = [['Horse','m'],['Elephant','m'],['Sheep','f'],['Serpent','m'],['Serpent','f'],['Dog','f'],['Cat','f'],['Sheep','m'],['Cat','m'],['Rat','m'],['Rat','f'],['Cow','m'],['Buffalo','f'],['Tiger','f'],
+ ['Buffalo','m'],['Tiger','m'],['Deer','f'],['Deer','m'],['Dog','m'],['Monkey','m'],['Mongoose','m'],['Monkey','f'],['Lion','f'],['Horse','f'],['Lion','m'],['Cow','f'],['Elephant','f']];
+const YONI_ENEMY = [['Horse','Buffalo'],['Elephant','Lion'],['Sheep','Monkey'],['Serpent','Mongoose'],['Dog','Deer'],['Cat','Rat'],['Cow','Tiger']];
+const PORU_RAJJU = {Pada: [0, 8, 9, 17, 18, 26], Kati: [1, 7, 10, 16, 19, 25], Nabhi: [2, 6, 11, 15, 20, 24], Kantha: [3, 5, 12, 14, 21, 23], Siro: [4, 13, 22]};
+const RAJJU_N = {Pada: 'Pada (feet)', Kati: 'Kati (waist)', Nabhi: 'Nabhi (navel)', Kantha: 'Kantha (neck)', Siro: 'Siro (head)'};
+const rajjuOf = n => Object.keys(PORU_RAJJU).find(k => PORU_RAJJU[k].includes(n));
+const PORU_VEDHA = [[0,17],[1,16],[2,15],[3,14],[5,21],[6,20],[7,19],[8,18],[9,26],[10,25],[11,24],[12,23],[4,22],[4,13],[13,22]];
+const PORU_VASYA = {0: [4, 7], 1: [3, 6], 2: [5], 3: [7, 8], 4: [6], 5: [2, 11], 6: [5, 9], 7: [3], 8: [11], 9: [0, 10], 10: [0], 11: [9]};
+const PORU_CACHE = {};
+function poruPerson(sel, man) {
+  if (sel === 'cur' && C) return {label: ($('#whoname').textContent || 'This chart').trim() + ' (chart on screen)', nak: C.P.Moon.nak, pada: C.P.Moon.pada, sign: C.P.Moon.sign, K: C};
+  if (sel && sel.startsWith('p:')) {
+    const x = profList().find(q => q.id === sel.slice(2));
+    if (x) {
+      const key = [x.dt, x.tm, x.lat, x.lon, x.tz, J.OPT && J.OPT.ayan, J.OPT && J.OPT.node].join('|');
+      if (!PORU_CACHE[key]) { const [y, mo, d] = x.dt.split('-').map(Number), tp = String(x.tm).split(':').map(Number);
+        PORU_CACHE[key] = J.computeChart({utcMs: Date.UTC(y, mo - 1, d, tp[0], tp[1], tp[2] || 0) - (+x.tz)*3600e3, lat: +x.lat, lon: +x.lon, yearDays: parseFloat(x.yr) || 365.2425}); }
+      const K = PORU_CACHE[key]; return {label: `${PROF_ICON[x.rel] || ''} ${x.nm}`, nak: K.P.Moon.nak, pada: K.P.Moon.pada, sign: K.P.Moon.sign, K};
+    }
+  }
+  const [n, pd] = man; return {label: `${J.NAKS[n][0]} pada ${pd} (star only)`, nak: n, pada: pd, sign: Math.floor((n*4 + pd - 1)/9), K: null};
+}
+function kujaOf(K) {
+  const P = K.P, M = P.Mars, hf = (a, b) => ((b - a + 12) % 12) + 1, MH = [1, 2, 4, 7, 8, 12];
+  const hits = [['lagna', K.lagna], ['Moon', P.Moon.sign], ['Venus', P.Venus.sign]].filter(([, sg]) => MH.includes(hf(sg, M.sign))).map(([k, sg]) => `${J.ORD(hf(sg, M.sign))} from the ${k}`);
+  if (!hits.length) return {st: 'Absent', cls: 'good', txt: 'Mars is not in the 1st, 2nd, 4th, 7th, 8th or 12th from the lagna, Moon or Venus.'};
+  const sees = sg => P.Jupiter.sign === sg || (K.grahaAspects[sg] || []).includes('Jupiter'), canc = [];
+  if ([0, 7].includes(M.sign)) canc.push('Mars in its own sign'); if (M.sign === 9) canc.push('Mars exalted'); if ([4, 10].includes(M.sign)) canc.push('Mars in Leo or Aquarius');
+  if (sees(M.sign)) canc.push('Jupiter with or aspecting Mars'); if (P.Moon.sign === M.sign) canc.push('Moon with Mars');
+  return canc.length ? {st: 'Cancelled', cls: 'ok', txt: `Mars is ${hits.join(', ')}; cancelled by ${canc.join(', ')}.`, has: false} : {st: 'Present', cls: 'mixed', txt: `Mars is ${hits.join(', ')}; no standard cancellation.`, has: true};
+}
+function poruRows(B, G) {
+  const c = ((G.nak - B.nak + 27) % 27) + 1, rc = ((G.sign - B.sign + 12) % 12) + 1, same = B.nak === G.nak, R = [];
+  const add = (k, about, res, why) => R.push({k, about, res, why});
+  // 1 Dina
+  add('Dina', 'day-to-day harmony and health', same ? 'avg' : [2, 4, 6, 8, 0].includes(c % 9) ? 'yes' : 'no',
+    same ? 'Both have the same birth star. Many astrologers accept this only for some stars or when the padas differ.' : `His star is the ${J.ORD(c)} from hers (remainder ${c % 9} after dividing by 9). Remainders 2, 4, 6, 8 and 0 agree.`);
+  // 2 Gana
+  const gb = PORU_GANA[B.nak], gg = PORU_GANA[G.nak];
+  const gr = gb === gg ? 'yes' : gb === 'M' && gg === 'D' ? 'yes' : gb === 'D' && gg === 'M' ? 'avg' : 'no';
+  add('Gana', 'temperament', gr, `She is ${GANA_N[gb]}, he is ${GANA_N[gg]}. ${gr === 'yes' ? (gb === gg ? 'The same gana agrees best.' : 'Manushya bride with Deva groom is accepted.') : gr === 'avg' ? 'Deva bride with Manushya groom is middling.' : 'A Rakshasa gana with a different gana is traditionally avoided.'}`);
+  // 3 Mahendra
+  add('Mahendra', 'children and the family’s growth', [4, 7, 10, 13, 16, 19, 22, 25].includes(c) ? 'yes' : 'no', `Count ${c}. It agrees when the count is 4, 7, 10, 13, 16, 19, 22 or 25.`);
+  // 4 Stree Deergha
+  add('Stree Deergha', 'the wife’s wellbeing and prosperity', c > 13 ? 'yes' : c >= 7 ? 'avg' : 'no', `Count ${c}. More than 13 agrees; many astrologers treat 7 to 13 as middling.`);
+  // 5 Yoni
+  const yb = PORU_YONI[B.nak], yg = PORU_YONI[G.nak], enemy = YONI_ENEMY.some(([a, b]) => (a === yb[0] && b === yg[0]) || (b === yb[0] && a === yg[0]));
+  const yr = enemy ? 'no' : yb[0] === yg[0] ? 'yes' : 'avg';
+  add('Yoni', 'physical and intimate compatibility', yr, `She is ${yb[0]} (${yb[1] === 'f' ? 'female' : 'male'}), he is ${yg[0]} (${yg[1] === 'f' ? 'female' : 'male'}). ${enemy ? 'These are enemy animals.' : yb[0] === yg[0] ? 'The same animal agrees best.' : 'Not enemy animals, so it is acceptable.'}`);
+  // 6 Rasi
+  const pair = [rc, ((B.sign - G.sign + 12) % 12) + 1].sort((a, b) => a - b).join('/');
+  const bhak = ['1/1', '3/11', '4/10', '7/7'].includes(pair) ? 'good' : 'not good';
+  const rr = rc === 1 ? (same ? 'avg' : 'yes') : rc === 7 ? 'yes' : rc >= 9 && rc <= 11 ? 'yes' : rc === 12 ? 'avg' : rc === 8 ? 'no' : 'no';
+  add('Rasi', 'family harmony', rr, `His Moon sign (${J.SIGNS[G.sign]}) is the ${J.ORD(rc)} from hers (${J.SIGNS[B.sign]}). In Tamil counting the 7th is best, the 9th to 11th agree, the 12th is middling, and the 2nd to 6th and the 8th do not. North Indian bhakoot calls this ${pair} pair ${bhak}.`);
+  // 7 Rasi Adhipathi
+  const lb = J.SIGN_LORD[B.sign], lg = J.SIGN_LORD[G.sign], r1 = J.natRel(lb, lg), r2 = J.natRel(lg, lb);
+  const ar = lb === lg || (r1 === 'friend' && r2 === 'friend') ? 'yes' : r1 === 'enemy' || r2 === 'enemy' ? (r1 === 'enemy' && r2 === 'enemy' ? 'no' : 'avg') : 'yes';
+  add('Rasi Adhipathi', 'friendship of the Moon-sign lords', ar, lb === lg ? `Both signs are ruled by ${lb}.` : `${lb} (hers) sees ${lg} as ${r1}; ${lg} (his) sees ${lb} as ${r2}. ${ar === 'yes' ? 'Friendly or neutral lords agree.' : ar === 'avg' ? 'One-sided enmity is middling.' : 'Mutual enemies do not agree.'}`);
+  // 8 Vasya
+  const vy = B.sign === G.sign || PORU_VASYA[B.sign].includes(G.sign) || PORU_VASYA[G.sign].includes(B.sign);
+  add('Vasya', 'mutual attraction and influence', vy ? 'yes' : 'no', vy ? `${B.sign === G.sign ? 'The same Moon sign.' : `${J.SIGNS[PORU_VASYA[B.sign].includes(G.sign) ? G.sign : B.sign]} is a vasya sign of ${J.SIGNS[PORU_VASYA[B.sign].includes(G.sign) ? B.sign : G.sign]}.`}` : `${J.SIGNS[B.sign]} and ${J.SIGNS[G.sign]} are not vasya to each other.`);
+  // 9 Rajju
+  const jb = rajjuOf(B.nak), jg = rajjuOf(G.nak);
+  add('Rajju', 'the bond itself (the most important check)', jb !== jg ? 'yes' : 'no', `She is ${RAJJU_N[jb]}, he is ${RAJJU_N[jg]}. ${jb !== jg ? 'Different rajjus agree.' : 'The same rajju is traditionally the most serious mismatch.'}`);
+  // 10 Vedha
+  const vd = PORU_VEDHA.some(([a, b]) => (a === B.nak && b === G.nak) || (b === B.nak && a === G.nak));
+  add('Vedha', 'mutual obstruction', vd ? 'no' : 'yes', vd ? `${J.NAKS[B.nak][0]} and ${J.NAKS[G.nak][0]} obstruct each other.` : `${J.NAKS[B.nak][0]} and ${J.NAKS[G.nak][0]} are not a vedha pair.`);
+  return R;
+}
+// what each porutham is for; main = the checks families weigh most (Rajju and Vedha decide; Dina, Gana, Yoni and Rasi are the other main ones)
+const PORU_INFO = {
+ Rajju: [2, 'The most important check. It protects the bond itself: the husband’s wellbeing and the couple staying together. A mismatch here is usually treated as a bar, whatever the score.'],
+ Vedha: [2, 'Checks whether the two stars obstruct each other. A vedha pair is said to bring repeated hurdles and misunderstandings, so it is also treated as a bar.'],
+ Dina: [1, 'Day-to-day harmony and good health for both. When it agrees, daily life together runs smoothly with fewer small quarrels.'],
+ Gana: [1, 'Temperament and nature (godly, human or fierce). When it agrees, the two think and react in compatible ways, which keeps arguments down.'],
+ Yoni: [1, 'Physical and intimate compatibility, and mutual affection, shown by the animal of each star. Enemy animals are avoided.'],
+ Rasi: [1, 'Harmony between the two Moon signs: family peace, growth of the family line and prosperity.'],
+ Mahendra: [0, 'Children, the growth of the family and its prosperity over time.'],
+ 'Stree Deergha': [0, 'The wife’s wellbeing, comfort and prosperity after marriage: her being looked after and settled.'],
+ 'Rasi Adhipathi': [0, 'Friendship between the lords of the two Moon signs. It supports understanding, and is often used to soften a weak Rasi match.'],
+ Vasya: [0, 'Mutual attraction and the ability to influence and agree with each other.']};
+function poruSummaryHTML(R) {
+  const grp = res => R.filter(r => r.res === res);
+  const line = (list, cls) => list.length ? list.map(r => `${chip(r.k + (PORU_INFO[r.k][0] ? ' ★' : ''), cls)}`).join(' ') : '<span class="muted">none</span>';
+  const main = R.filter(r => PORU_INFO[r.k][0]).sort((a, b) => PORU_INFO[b.k][0] - PORU_INFO[a.k][0]);
+  const st = {yes: ['✓ Present', 'good'], avg: ['½ Middling', 'mixed'], no: ['✗ Absent', 'bad']};
+  return `<div class="poru-sum"><div><b>Present (${grp('yes').length}):</b> ${line(grp('yes'), 'good')}</div><div><b>Middling (${grp('avg').length}):</b> ${line(grp('avg'), 'mixed')}</div><div><b>Absent (${grp('no').length}):</b> ${line(grp('no'), 'bad')}</div><p class="muted">★ = a main porutham.</p></div>
+   <h3>The main poruthams</h3><div class="poru-main">${main.map(r => `<div class="poru-mc ${st[r.res][1]}"><div class="poru-mh"><b>${r.k}</b>${PORU_INFO[r.k][0] === 2 ? ' <span class="muted">· deciding</span>' : ''} ${chip(st[r.res][0], st[r.res][1])}</div><p>${esc(PORU_INFO[r.k][1])}</p><p class="muted">${esc(r.why)}</p></div>`).join('')}</div>
+   <h3>The other poruthams</h3><div class="poru-main">${R.filter(r => !PORU_INFO[r.k][0]).map(r => `<div class="poru-mc ${st[r.res][1]}"><div class="poru-mh"><b>${r.k}</b> ${chip(st[r.res][0], st[r.res][1])}</div><p>${esc(PORU_INFO[r.k][1])}</p><p class="muted">${esc(r.why)}</p></div>`).join('')}</div>
+   <h3>All ten at a glance</h3>`;
+}
+function tPorutham() {
+  if (!PORU.b) { const w = profList().find(x => x.rel === 'Wife'); PORU.b = w ? 'p:' + w.id : 'm'; }
+  const L = profList();
+  const sel = (side) => { const v = PORU[side];
+    return `<select data-poru="${side}" aria-label="${side === 'b' ? 'Bride' : 'Groom'}">${C ? `<option value="cur"${v === 'cur' ? ' selected' : ''}>Chart on screen</option>` : ''}${L.map(x => `<option value="p:${x.id}"${v === 'p:' + x.id ? ' selected' : ''}>${esc((PROF_ICON[x.rel] || '') + ' ' + x.nm)}</option>`).join('')}<option value="m"${v === 'm' ? ' selected' : ''}>Pick a birth star…</option></select>
+     ${v === 'm' ? `<select data-porun="${side}" aria-label="Birth star">${J.NAKS.map((n, i) => `<option value="${i}"${PORU[side + 'm'][0] === i ? ' selected' : ''}>${n[0]}</option>`).join('')}</select>
+       <select data-porup="${side}" aria-label="Pada">${[1, 2, 3, 4].map(q => `<option${PORU[side + 'm'][1] === q ? ' selected' : ''}>${q}</option>`).join('')}</select>` : ''}`; };
+  let B, G; try { B = poruPerson(PORU.b, PORU.bm); G = poruPerson(PORU.g, PORU.gm); } catch (err) { return `<p class="err">Could not read a profile (${esc(err.message)}).</p>`; }
+  const R = poruRows(B, G), pts = {yes: 1, avg: 0.5, no: 0}, score = R.reduce((a, r) => a + pts[r.res], 0);
+  const lbl = {yes: ['Agrees', 'good'], avg: ['Middling', 'mixed'], no: ['Does not agree', 'bad']};
+  const key = R.filter(r => r.k === 'Rajju' || r.k === 'Vedha'), keyOK = key.every(r => r.res === 'yes');
+  const verdict = !keyOK ? `<b>${key.filter(r => r.res !== 'yes').map(r => r.k).join(' and ')} ${key.filter(r => r.res !== 'yes').length > 1 ? 'do' : 'does'} not agree.</b> Most astrologers treat this as the deciding check and would look closely at the full charts before going ahead.`
+    : score >= 6 ? `<b>A good match by the traditional count.</b> Rajju and Vedha, the two deciding checks, both agree.` : `<b>A middling count, but Rajju and Vedha agree.</b> Many astrologers accept this when the full charts support the marriage.`;
+  const card = (P, who) => `<div class="poru-p"><div class="eyebrow">${who}</div><b>${esc(P.label)}</b><div>${J.NAKS[P.nak][0]} pada ${P.pada} · ${J.SIGNS[P.sign]} Moon</div>
+    <div class="muted">${GANA_N[PORU_GANA[P.nak]]} gana · ${PORU_YONI[P.nak][0]} yoni · ${RAJJU_N[rajjuOf(P.nak)]} rajju</div></div>`;
+  const kb = B.K ? kujaOf(B.K) : null, kg = G.K ? kujaOf(G.K) : null;
+  const kuja = (kb || kg) ? `<h3>Chevvai (Mars) dosham</h3><div class="tablewrap"><table class="asptable"><thead><tr><th>Person</th><th>Status</th><th>Why</th></tr></thead><tbody>
+     ${[[B, kb, 'Bride'], [G, kg, 'Groom']].map(([P, k, w]) => `<tr><td><b>${w}</b><br><span class="muted">${esc(P.label)}</span></td><td>${k ? chip(k.st, k.cls) : chip('Needs full birth details', 'ok')}</td><td>${k ? esc(k.txt) : 'Choose a saved profile or the chart on screen to check Mars.'}</td></tr>`).join('')}</tbody></table></div>
+     <p class="note">${kb && kg ? (kb.has && kg.has ? 'Both have the dosham, so tradition treats it as balanced (dosha samyam).' : kb.has || kg.has ? 'Only one partner has an uncancelled dosham. Traditionally this is weighed against the rest of the chart, not treated as a bar by itself.' : 'Neither has an uncancelled dosham.') : 'Both charts are needed to compare.'}</p>` : '';
+  return `<section class="section poru"><h2>Porutham: marriage matching</h2>
+   <p class="lead">The ten traditional Tamil checks, worked out from the two birth stars (the Moon’s nakshatra). Pick the bride and groom from your saved profiles, the chart on screen, or just a birth star.</p>
+   <div class="poru-pick"><label>Bride ${sel('b')}</label><button type="button" class="btn ghost" data-poruswap title="Swap bride and groom">⇄ Swap</button><label>Groom ${sel('g')}</label></div>
+   <div class="poru-pair">${card(B, 'Bride')}${card(G, 'Groom')}</div>
+   <div class="poru-score"><span class="poru-num">${score % 1 ? score.toFixed(1) : score}<small>/10</small></span><p>${verdict}</p></div>
+   ${poruSummaryHTML(R)}
+   <div class="tablewrap"><table class="asptable poru-t"><thead><tr><th>#</th><th>Porutham</th><th>What it covers</th><th>Result</th><th>Why</th></tr></thead><tbody>
+    ${R.map((r, i) => `<tr${r.k === 'Rajju' || r.k === 'Vedha' ? ' class="poru-key"' : ''}><td>${i + 1}</td><td><b>${r.k}</b>${PORU_INFO[r.k][0] ? ' ★' : ''}</td><td>${r.about}</td><td>${chip(lbl[r.res][0], lbl[r.res][1])}</td><td>${esc(r.why)}</td></tr>`).join('')}</tbody></table></div>
+   ${kuja}
+   <p class="note">Counts go from the bride’s star or sign to the groom’s. Agrees = 1, middling = ½. Most astrologers call 6 or more a good match, and treat Rajju and Vedha as deciding. Rules differ between families and regions (for example the same birth star, and the Rasi count), so confirm with your family astrologer before a decision. Porutham describes how two people tend to get along; it does not predict events. Traditional, untested.</p></section>`;
+}
+function wirePoru() {
+  const p = $('#pane'), save = () => { store.set('jk-poru', PORU); renderTab(); };
+  p.querySelectorAll('[data-poru]').forEach(s => s.addEventListener('change', () => { PORU[s.dataset.poru] = s.value; save(); }));
+  p.querySelectorAll('[data-porun]').forEach(s => s.addEventListener('change', () => { PORU[s.dataset.porun + 'm'] = [+s.value, PORU[s.dataset.porun + 'm'][1]]; save(); }));
+  p.querySelectorAll('[data-porup]').forEach(s => s.addEventListener('change', () => { PORU[s.dataset.porup + 'm'] = [PORU[s.dataset.porup + 'm'][0], +s.value]; save(); }));
+  const sw = p.querySelector('[data-poruswap]'); if (sw) sw.addEventListener('click', () => { [PORU.b, PORU.g] = [PORU.g, PORU.b]; [PORU.bm, PORU.gm] = [PORU.gm, PORU.bm]; save(); });
 }
 function tCompany() {
   const L = coList(), x = coForm || (coSel && L.find(c => c.id === coSel)) || null;
