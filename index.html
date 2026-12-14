@@ -312,6 +312,7 @@ article.ev.ev-bad{border-left:4px solid var(--bad)}
 @media (max-width:640px){.poru-pair{grid-template-columns:1fr}}
 .kar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px;margin:10px 0}.kar-c{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--panel)}
 .kar-c.good{border-left-color:var(--good)}.kar-c.mixed{border-left-color:var(--mixed)}.kar-c.bad{border-left-color:var(--bad)}.kar-c p{margin:6px 0 0;font-size:14px}.kar-h{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.kar-p{margin-left:auto;font-weight:600}.kar-r{background:var(--panel-2);border-radius:6px;padding:6px 8px}.kar-rel{padding-left:18px}.kar-rel li{margin:4px 0}
+.drem{margin-top:6px}.drem summary{cursor:pointer;color:var(--accent);font-weight:600}.drem ul{margin:6px 0 0;padding-left:18px}.drem li{margin:3px 0}
 .aspguide{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 .ag-rules{font-size:13.5px} .ag-rules ul{margin:4px 0 6px 18px;padding:0}
 .ag-pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0} .ag-pick span{font-size:12.5px;color:var(--muted);margin-right:2px}
@@ -7130,6 +7131,62 @@ function tYogas() {
   doshaCardHTML() + cats.map(c => `<div class="ycat"><h3>${esc(c)}</h3><div class="ygrid">${C.yogas.filter(y => y.cat === c).map(y => `
     <div class="yoga"><div class="yh"><span class="yn">${esc(y.name)}</span>${lbl(y.strength)}</div><button type="button" class="linkbtn" data-yogap="${esc(y.name)}">📖 History of this yoga</button><p class="def">${esc(y.def)}</p><p class="res">${esc(y.res)}</p></div>`).join('')}</div></div>`).join('');
 }
+// ---------- strength of upcoming dasas: planet condition + role for the lagna + shadbala + great-person yogas ----------
+const MPY = {Ruchaka: 'Mars', Hamsa: 'Jupiter', Bhadra: 'Mercury', Malavya: 'Venus', Maalavya: 'Venus', Sasa: 'Saturn', Shasha: 'Saturn'};
+function dasaLordScore(b) {
+  const p = C.P[b], v = J.verdict(C, b), f = C.func[b], lagL = J.SIGN_LORD[C.lagna], why = [], warn = [];
+  let sc = {good: 2, ok: 1, mixed: 0, bad: -2}[v[1]] || 0; why.push(`${v[0].toLowerCase()} in your chart`);
+  if (b === lagL) { sc += 1.5; why.push('your lagna lord'); }
+  else if (['benefic', 'yogakaraka'].includes(f)) { sc += f === 'yogakaraka' ? 2 : 1.5; why.push(f === 'yogakaraka' ? 'a yogakaraka for you' : 'a functional benefic for you'); }
+  else if (f === 'malefic') { sc -= 1; why.push('a functional malefic for you'); }
+  if (J.SEVEN.includes(b)) { const S = (C._sb || (C._sb = J.shadbala(C)))[b]; if (S) { if (S.ratio >= 1.25) { sc += 1; why.push(`high shadbala (${S.ratio.toFixed(2)}×)`); } else if (S.ratio < 1) { sc -= 1; why.push(`low shadbala (${S.ratio.toFixed(2)}×)`); } } }
+  const mp = C.yogas.filter(y => y.strength === 'present' && MPY[y.name] === b).map(y => y.name); if (mp.length) { sc += 1.5; why.push(`gives ${mp.join(' and ')} yoga`); }
+  if (['Rahu', 'Ketu'].includes(b)) { if ([3, 6, 10, 11].includes(p.house)) { sc += 1; why.push(`in the ${J.ORD(p.house)} house, good for a node`); } else if ([8, 12].includes(p.house)) { sc -= 1; why.push(`in the ${J.ORD(p.house)} house`); } }
+  else if ([1, 4, 5, 7, 9, 10].includes(p.house)) { sc += 0.5; why.push(`in the ${J.ORD(p.house)} house (${J.HOUSE[p.house].n.toLowerCase()})`); }
+  else if ([6, 8, 12].includes(p.house)) { sc -= 0.5; why.push(`in the ${J.ORD(p.house)} house (${J.HOUSE[p.house].n.toLowerCase()})`); }
+  const node = ['Rahu', 'Ketu'].includes(b);
+  if (!node && (p.lordOf || []).includes(8)) warn.push('also rules the 8th: guard against accidents, surgery and sudden changes');
+  if (!node && (p.lordOf || []).includes(12)) warn.push('also rules the 12th: plan your spending');
+  if (p.house === 8 && !['Rahu', 'Ketu'].includes(b)) warn.push('sits in the 8th: expect sudden turns');
+  return {sc, why, warn};
+}
+const DSTR_LBL = sc => sc >= 3.5 ? ['Very strong', 'good', '⭐⭐'] : sc >= 2 ? ['Strong', 'good', '⭐'] : sc >= 0.5 ? ['Good', 'ok', ''] : sc >= -1 ? ['Mixed', 'mixed', ''] : ['Challenging', 'bad', ''];
+// what to do (and avoid) while a weaker period runs
+const DASA_TIP = {
+ Sun: 'Keep ego out of dealings with bosses and father; get eyes and heart checked; keep a regular waking time.',
+ Moon: 'Protect your sleep and routine; spend time with your mother; avoid big decisions when upset.',
+ Mars: 'Control temper and haste; drive and handle tools carefully; put the energy into exercise.',
+ Mercury: 'Read contracts and documents twice; speak calmly; rest the nerves and limit screen time at night.',
+ Jupiter: 'Avoid overconfidence and over-eating; check advice before acting on it; respect teachers.',
+ Venus: 'Be careful with money and indulgence; appreciate your spouse openly; keep relationships clean and simple.',
+ Saturn: 'Be patient: results come late but stay; keep every commitment; help workers and the elderly.',
+ Rahu: 'Avoid shortcuts, speculation and risky deals; keep a fixed routine; stay away from intoxicants.',
+ Ketu: 'Avoid sudden decisions and walking away from things; meditate; look after hidden health issues early.'};
+function dasaRemHTML(b, start, md) {
+  const R = planetRemedy(b), d = new Date(start); d.setMonth(d.getMonth() - 1);
+  const mdLine = md && md !== b ? (() => { const M = dasaLordScore(md); return M.sc < 0.5 ? `<li>The main-period lord ${md} is also weak: keep up its remedy too (${esc(J.PD[md].deed)}).</li>` : ''; })() : '';
+  return `<details class="drem"><summary>🪔 Remedies for this period</summary><ul>
+    <li><b>Do and avoid:</b> ${esc(DASA_TIP[b])}</li>${R.list.map(x => `<li>${x.startsWith('<b>') ? x : esc(x)}</li>`).join('')}${mdLine}
+    <li class="muted">${Date.now() < start ? `Start about a month before it begins (from ${J.fmt(d)}) and keep going through the period.` : 'Running now: start today and keep going until it ends.'} No fasting is needed.</li></ul></details>`;
+}
+function dasaStrengthHTML() {
+  const now = Date.now(), cur = C.cur, rows = [], hf = (a, b) => ((b - a + 12) % 12) + 1;
+  const row = (name, md, ad, start, end, isNow) => {
+    const M = dasaLordScore(md); let sc = M.sc, why = M.why.slice(0, 4), warn = M.warn.slice();
+    if (ad && ad !== md) { const A = dasaLordScore(ad); sc = A.sc + M.sc*0.4; why = A.why.slice(0, 4); warn = A.warn.slice();
+      const rel = hf(C.P[md].sign, C.P[ad].sign); if ([6, 8, 12].includes(rel)) { sc -= 0.5; why.push(`${J.ORD(rel)} from the main-period lord (friction)`); } else if ([1, 5, 9, 4, 7, 10].includes(rel)) { sc += 0.3; } }
+    const L = DSTR_LBL(sc);
+    rows.push({sc, html: `<tr${isNow ? ' class="now"' : ''}><td><b>${name}</b>${isNow ? ' ' + chip('Now', 'acc') : ''}</td><td class="mono" style="white-space:nowrap">${J.fmt(start)} →<br>${J.fmt(end)}</td><td>${chip(L[0], L[1])} ${L[2]}</td><td>${esc((ad || md) + ': ' + why.join('; '))}.${warn.length ? `<br><span class="bad-t">⚠ ${esc(warn.join('; '))}.</span>` : ''}${sc < 0.5 ? dasaRemHTML(ad || md, start, ad ? md : null) : ''}</td></tr>`, name, L});
+  };
+  if (cur) cur.md.ads.filter(a => a.end > now).forEach(a => row(`${cur.md.lord}–${a.lord}`, cur.md.lord, a.lord, a.start, a.end, now >= a.start && now < a.end));
+  C.dasa.MD.filter(m => m.start > now).slice(0, 3).forEach(m => row(`${m.lord} mahadasa`, m.lord, null, m.start, m.end, false));
+  if (!rows.length) return '';
+  const best = rows.filter(r => !/–/.test(r.name)).sort((a, b) => b.sc - a.sc)[0], bestAd = rows.filter(r => /–/.test(r.name)).sort((a, b) => b.sc - a.sc)[0];
+  return `<div class="section dstr"><h3>How strong are your upcoming periods?</h3>
+   <p>${bestAd ? `Best sub-period ahead in this main period: <b>${bestAd.name}</b> (${bestAd.L[0].toLowerCase()}). ` : ''}${best ? `Strongest of the next main periods: <b>${best.name}</b> (${best.L[0].toLowerCase()}).` : ''}</p>
+   <div class="tablewrap"><table class="asptable"><thead><tr><th>Period</th><th>Dates</th><th>Strength</th><th>Why</th></tr></thead><tbody>${rows.map(r => r.html).join('')}</tbody></table></div>
+   <p class="note">Strength combines the period lord’s condition in your chart, its role for your lagna (lagna lord and functional benefics score higher), its shadbala, any great-person yoga it forms (Ruchaka, Hamsa, Bhadra, Malavya, Sasa) and, for sub-periods, how it sits from the main-period lord. A strong period gives results more easily; a weaker one (Mixed or Challenging) asks for more effort, so it has a remedies list: open it to see what to do and avoid. Timing depends on an accurate birth time. Traditional, untested.</p></div>`;
+}
 function tDasas() {
   const cur = C.cur, now = Date.now();
   const read = cur ? J.dasaReading(C, cur) : [];
@@ -7138,6 +7195,7 @@ function tDasas() {
   const yl = C.yearDays === 360 ? 'savana years of 360 days' : 'solar years';
   return `<p class="lead">Vimsottari dasa (chapter 16): a 120-year cycle that starts from the lord of the Moon’s nakshatra. You were born in ${C.dasa.nak}, so the sequence opens with ${C.dasa.first} with ${C.dasa.balance.toFixed(2)} years remaining, in ${yl}.</p>
   ${read.length ? `<div class="dasanow">${read.map(t => `<p>${esc(t)}</p>`).join('')}</div>` : ''}
+  ${dasaStrengthHTML()}
   <div class="dasa-hist"><span class="muted">History of each dasa:</span> ${SKY_VORD.map(b => `<button type="button" class="btn sky-btn" data-dasap="${b}">📖 ${b}</button>`).join('')}</div>
   <h3 style="margin-bottom:10px">All mahadasas</h3>
   <p class="dasa-key"><span class="dk g"></span> favourable sub-period <span class="dk m"></span> mixed <span class="dk b"></span> difficult · a main period is green when most of its sub-periods are favourable</p>
