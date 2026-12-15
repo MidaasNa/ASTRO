@@ -313,6 +313,8 @@ article.ev.ev-bad{border-left:4px solid var(--bad)}
 .kar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px;margin:10px 0}.kar-c{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--panel)}
 .kar-c.good{border-left-color:var(--good)}.kar-c.mixed{border-left-color:var(--mixed)}.kar-c.bad{border-left-color:var(--bad)}.kar-c p{margin:6px 0 0;font-size:14px}.kar-h{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.kar-p{margin-left:auto;font-weight:600}.kar-r{background:var(--panel-2);border-radius:6px;padding:6px 8px}.kar-rel{padding-left:18px}.kar-rel li{margin:4px 0}
 .drem{margin-top:6px}.drem summary{cursor:pointer;color:var(--accent);font-weight:600}.drem ul{margin:6px 0 0;padding-left:18px}.drem li{margin:3px 0}
+.ta-g{font-size:13px;line-height:1.5;margin:6px 0;padding:6px 8px;border-left:3px solid var(--accent);background:rgba(255,255,255,.03)}.ta-d{margin:4px 0 0;padding-left:18px;font-size:13px}.ta-d li{margin:2px 0}
+.vb{margin:8px 0;padding:8px 10px;border:1px solid rgba(255,255,255,.12);border-radius:8px}.vb-frame{width:100%;height:70vh;border:0;background:#fff;margin-top:6px;border-radius:6px}
 .aspguide{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 .ag-rules{font-size:13.5px} .ag-rules ul{margin:4px 0 6px 18px;padding:0}
 .ag-pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0} .ag-pick span{font-size:12.5px;color:var(--muted);margin-right:2px}
@@ -4785,6 +4787,46 @@ const NAK_PERS = [
  ['Idealistic, intense and spiritual; feels strongly about right and wrong.', 'Anxiety, extremes of mood and harshness when frustrated.', 'teaching, research, occult or spiritual work, charity and reform'],
  ['Calm, wise and patient; good under pressure; kind and self-controlled.', 'Slowness, withdrawal and keeping problems to itself.', 'counselling, teaching, charity, finance and spiritual work'],
  ['Gentle, caring and protective; sees the best in people and looks after the weak; often artistic or musical.', 'Over-sensitivity, taking on others’ burdens, and expecting more care than is given.', 'care work, teaching and child care, travel, animal care, the arts and service']];
+// ---------- Tamil tradition: star trees and birds (Natchathirangalai Vasappaduthum Ragasiyam) ----------
+const NAK_TREE = [['எட்டி','etti, the strychnine tree'],['நெல்லி','nelli, Indian gooseberry (amla)'],['அத்தி','athi, cluster fig'],['நாவல்','naaval, jamun'],['கருங்காலி','karungali, ebony'],['செங்கருங்காலி','sengarungali, red ebony'],['மூங்கில்','moongil, bamboo'],['அரசு','arasu, peepal'],['புன்னை','punnai, Alexandrian laurel'],['ஆலமரம்','aal, banyan'],['பலாசு','palasu, flame of the forest'],['அலரி','alari, oleander'],['ஆத்தி','aathi, Bauhinia'],['வில்வம்','vilvam, bael'],['மருதம்','marudham, arjuna'],['விளாமரம்','vilaa, wood apple'],['மகிழம்','magizham, bakul'],['பராய்','paraai, sandpaper tree'],['மாமரம்','maa, mango'],['வஞ்சி','vanji, water willow'],['பலா','palaa, jackfruit'],['எருக்கு','erukku, crown flower'],['வன்னி','vanni, shami'],['கடம்பு','kadambu, kadamba'],['தேமா','thema, sweet mango'],['வேம்பு','vembu, neem'],['இலுப்பை','iluppai, mahua']];
+const NAK_BIRD = [['ராஜாளி','rajali, falcon'],['காகம்','crow'],['மயில்','peacock'],['ஆந்தை','owl'],['கோழி','hen'],['அன்றில்','anril, a water bird'],['அன்னம்','swan'],['நீர்க்காகம்','cormorant'],['சிச்சிலி','kingfisher'],['ஆண் கழுகு','male eagle'],['பெண் கழுகு','female eagle'],['சில் வண்டு','cricket'],['பருந்து','kite'],['மரங்கொத்தி','woodpecker'],['தேனீ','bee'],['செவ்வால் குருவி','red-tailed sparrow'],['வானம்பாடி','skylark'],['சக்கரவாகம்','chakravaka, ruddy shelduck'],['செம்போத்து','coucal'],['கௌதாரி','partridge'],['வலியன்','valiyan, a hawk'],['நாரை','stork'],['வண்டு','beetle'],['அண்டங்காக்கை','jungle crow'],['உள்ளான்','sandpiper'],['கோட்டான்','owl'],['வல்லூறு','shikra, a small hawk']];
+const NAK_TA_NAT = ['finish whatever they take up','are devoted to their parents and can rule over land','are capable and able to achieve anything','are generous and live with kindness and love','are quick-tempered but lively and energetic','live grandly and spend freely','are fearless and kind even to enemies','are good speakers who may earn through speech','live for their own aims and can keep rivals in check','lead and travel widely','are imaginative and skilled in the arts','control their senses and love their land','are devoted to teachers and listen to elders','are quick to anger but good-hearted, and protect those who come to them','love good food and are enthusiastic','are cultured and fair','are prosperous and seek a good name','build security, are good-natured and help others','are wise and seek knowledge','are skilled in many arts','stay close to family and are helpful','are honest and full of joy','are fortunate and prosperous','are fair and principled','may say one thing and do another, so they do well to keep their word','are learned and overcome opposition','are wise in speech and devoted'];
+function nakBody(n) { // a star split between two signs is 'incomplete' in Tamil muhurta practice
+  const a = n*360/27, f = Math.round((30*(Math.floor(a/30) + 1) - a)/(360/108));
+  return f >= 4 ? null : [null, ['கால் அற்றது', 'legless', 'its first quarter falls in the previous sign'], ['உடல் அற்றது', 'bodiless', 'it is split half and half between two signs'], ['தலை அற்றது', 'headless', 'its last quarter falls in the next sign']][f];
+}
+// ---------- your own copy of the vasiya book, opened inside the app (kept in this browser only) ----------
+const VBOOK = {file: null, url: null, db: () => new Promise((ok, no) => { const r = indexedDB.open('jk-books', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); })};
+async function vbookLoad() {
+  if (VBOOK.file) return VBOOK.file;
+  try { const db = await VBOOK.db(); VBOOK.file = await new Promise(ok => { const q = db.transaction('f').objectStore('f').get('vasiya'); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); }); } catch (e) {}
+  return VBOOK.file;
+}
+async function vbookSave(f) { VBOOK.file = f; VBOOK.url = null; try { const db = await VBOOK.db(); db.transaction('f', 'readwrite').objectStore('f').put(f, 'vasiya'); } catch (e) {} }
+async function vbookShow(page, box) {
+  const f = await vbookLoad();
+  if (!f) { box.innerHTML = `<p class="muted">Choose your PDF of <i>Natchathirangalai Vasappaduthum Ragasiyam</i> once. It stays in this browser only and is never uploaded.</p><input type="file" accept="application/pdf" class="vb-pick">`;
+    box.querySelector('.vb-pick').addEventListener('change', async e => { const x = e.target.files[0]; if (x) { await vbookSave(x); vbookShow(page, box); } }); return; }
+  if (!VBOOK.url) VBOOK.url = URL.createObjectURL(f);
+  box.innerHTML = `<iframe class="vb-frame" title="Book page ${page}" src="${VBOOK.url}#page=${page}&view=FitH"></iframe>
+   <p class="muted">PDF page ${page} of your copy. If the page doesn’t show here, open the file yourself and go to page ${page}. <button type="button" class="sky-ylink vb-forget">Choose a different file</button></p>`;
+  box.querySelector('.vb-forget').addEventListener('click', async () => { VBOOK.file = null; VBOOK.url = null; try { const db = await VBOOK.db(); db.transaction('f', 'readwrite').objectStore('f').delete('vasiya'); } catch (e) {} vbookShow(page, box); });
+}
+function vasiyaHTML(n) {
+  const pg = n + 4;
+  return `<div class="vb"><p><b>Vasiya mantra and yantra:</b> the book <i>Natchathirangalai Vasappaduthum Ragasiyam</i> (Sanmarga Siddhar Saram Adigal) gives a letter-grid yantra and eight lines of Tamil prayer for ${J.NAKS[n][0]}, on PDF page ${pg}.</p>
+   <p class="muted">Author: Sanmarga Siddhar Saram Adigal (N. Duraisamy), Sanmarga Siddhar Peedam, Saram, Tindivanam, 2004. The author’s own words are shown from your copy of the book below. ⚠ From the book only, not tested.</p>
+   <button type="button" class="sky-btn vb-open" data-vbp="${pg}">📖 ${J.NAKS[n][0]}: mantra and yantra (page ${pg})</button><div class="vb-box"></div>
+   <button type="button" class="sky-btn vb-open" data-vbp="2">📖 How to worship, in the author’s words (page 2)</button><div class="vb-box"></div></div>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.vb-open'); if (!b) return; const box = b.nextElementSibling; if (box.innerHTML) { box.innerHTML = ''; return; } vbookShow(+b.dataset.vbp, box); });
+function nakTamilHTML(n, mine) {
+  const T = NAK_TREE[n], B = NAK_BIRD[n], bd = nakBody(n), N = J.NAKS[n][0];
+  return `<p><b>Star tree:</b> ${T[0]} (${esc(T[1])}). <b>Star bird:</b> ${B[0]} (${esc(B[1])}).</p>
+   <p>People born in ${N} ${esc(NAK_TA_NAT[n])}.</p>
+   <p>${bd ? `${N} is a <b>${bd[1]}</b> star (${bd[0]}): ${bd[2]}. Some families avoid starting important work on such star days; it says nothing bad about the people born in it.` : `${N} is a <b>whole</b> star (பூரண நட்சத்திரம்), lying in one sign.`}</p>
+   ${vasiyaHTML(n)}${mine ? `<p class="note">🌳 <b>Remedy:</b> plant, water or care for a ${esc(T[1].split(',').pop().trim())} tree, especially on your star day each month, and leave food and water out for birds. It is the simplest Tamil star remedy.</p>` : ''}`;
+}
 function nakLookHTML(n) { const L = LOOK_TXT[NAK_LOOK[n]]; return `<b>${L[0]}</b>, good for ${L[1]}.`; }
 function nakPersHTML(n, who) {
   const P = NAK_PERS[n];
@@ -4794,7 +4836,7 @@ function birthStarHTML() {
   const n = Math.floor(C.P.Moon.lon / (360/27)) % 27, N = J.NAKS[n];
   const ln = Math.floor(C.L.lon / (360/27)) % 27;
   return `<article><h3>Your birth star: ${N[0]}</h3>${nakPersHTML(n, 'A general sketch of people with the Moon in this nakshatra. The rest of the chart (lagna, aspects and dasas) changes how much of it fits.')}
-   <p class="note">In the classical lists ${N[0]} rules over ${esc(NAK_RULES[n])}. ${N[0]} is ${nakLookHTML(n).replace(/^<b>([^<]+)<\/b>/, (m, t) => '<b>' + t[0].toLowerCase() + t.slice(1) + '</b>')} Your lagna star is <b>${J.NAKS[ln][0]}</b>.</p></article>`;
+   <p class="note">In the classical lists ${N[0]} rules over ${esc(NAK_RULES[n])}. ${N[0]} is ${nakLookHTML(n).replace(/^<b>([^<]+)<\/b>/, (m, t) => '<b>' + t[0].toLowerCase() + t.slice(1) + '</b>')} Your lagna star is <b>${J.NAKS[ln][0]}</b>.</p><h4>In Tamil tradition</h4>${nakTamilHTML(n, true)}</article>`;
 }
 function skyNakPage(n) {
   const box = $('#skyBox') || document.body; let pg = $('#nakPage');
@@ -4816,10 +4858,12 @@ function skyNakPage(n) {
     <h3>Power (shakti)</h3><p><i>${NAK_SHAKTI[n][0]}</i>: the power ${esc(NAK_SHAKTI[n][1])}. Any planet here works through ${esc(NAK_FIELD[n])}.</p>
     <h3>Looking direction</h3><p>${nakLookHTML(n)}</p>
     <h3>What it rules</h3><p>In the classical lists ${N[0]} rules over ${esc(NAK_RULES[n])}.</p>
+    <h3>Tamil tradition</h3>${nakTamilHTML(n, false)}
     <h3>People born under this star</h3>${nakPersHTML(n, 'A general sketch for the Moon in this nakshatra, written from common traditional descriptions. The rest of the chart changes how much of it fits.')}
     <h3>In your chart</h3><div class="nak-chart">${skyNakHTML(n, true)}</div>
     <p class="sky-note">Stories retold briefly from the Vedic, Puranic and Tamil temple traditions; versions differ between regions and texts.</p></div>`;
   pg.querySelectorAll('[data-nk]').forEach(b => b.addEventListener('click', () => skyNakPage(+b.dataset.nk)));
+
   pg.querySelector('.nak-close').addEventListener('click', () => { pg.hidden = true; });
   pg.scrollTop = 0; pg.querySelector('.nak-close').focus();
 }
@@ -7448,6 +7492,81 @@ function debilRemedyHTML() {
    ${found.length ? `<div class="rgrid">${rows}</div>` : '<p class="note">No planet is debilitated in your birth chart, navamsa or career chart, so no debility remedy is needed.</p>'}
    <p class="note">Checked in the birth chart (D1), the navamsa (D9) and the career chart (D10). Traditional and untested; the exact verse wording should be checked in a full translation of the texts.</p></div>`;
 }
+// ---------- Dosham & pariharam: Tamil Navagraha remedies (Thosamum Pariharamum) ----------
+const GR_TA = {
+ Sun: {g: ['ஓம் அஸ்வ த்வஜாய வித்மஹே, பாச ஹஸ்தாய தீமஹி, தன்னோ சூர்ய ப்ரசோதயாத்', 'Om ashva-dhvajāya vidmahe, pāsha-hastāya dhīmahi, tanno sūrya prachodayāt'], fl: 'red lotus', cl: 'red', gr: 'wheat', sm: 'erukku (crown flower)', t: 'Suryanar Koil',
+  d: ['On Sundays at sunrise, offer water to the Sun and recite its Gayatri 108 times.', 'Light a lamp at a Shiva temple on Sundays, and water a peepal tree.', 'Respect your father and seniors.']},
+ Moon: {g: ['ஓம் பத்ம த்வஜாய வித்மஹே, ஹேம ரூபாய தீமஹி, தன்னோ சோம ப்ரசோதயாத்', 'Om padma-dhvajāya vidmahe, hema-rūpāya dhīmahi, tanno soma prachodayāt'], fl: 'white lily (alli)', cl: 'white', gr: 'raw rice or paddy', sm: 'palasa', t: 'Thingalur',
+  d: ['On Mondays, offer cow’s milk for Shiva’s abhishekam.', 'Give rice for annadanam on full-moon days.', 'Care for your mother; in a Moon period, read the Sundara Kandam.']},
+ Mars: {g: ['ஓம் வீர த்வஜாய வித்மஹே, விக்ன ஹஸ்தாய தீமஹி, தன்னோ பௌம ப்ரசோதயாத்', 'Om vīra-dhvajāya vidmahe, vighna-hastāya dhīmahi, tanno bhauma prachodayāt'], fl: 'shenbagam or red arali', cl: 'red', gr: 'toor dal (thuvarai)', sm: 'karungali (khair)', t: 'Vaitheeswaran Koil; Palani',
+  d: ['Worship Murugan on Tuesdays; a milk abhishekam at midday is the traditional offering.', 'Give toor dal to those in need.', 'Keep peace with brothers and avoid quarrels over land.']},
+ Mercury: {g: ['ஓம் கஜ த்வஜாய வித்மஹே, சுக ஹஸ்தாய தீமஹி, தன்னோ புத ப்ரசோதயாத்', 'Om gaja-dhvajāya vidmahe, shuka-hastāya dhīmahi, tanno budha prachodayāt'], fl: 'white kandhal', cl: 'green', gr: 'green gram (pachai payaru)', sm: 'nayuruvi (apamarga)', t: 'Thiruvenkadu; Madurai Meenakshi',
+  d: ['On Wednesdays, worship Vishnu (Perumal) and then the nine planets.', 'Feed soaked green gram to a cow.', 'Study, write and keep your word.']},
+ Jupiter: {g: ['ஓம் வ்ருஷப த்வஜாய வித்மஹே, க்ருணி ஹஸ்தாய தீமஹி, தன்னோ குரு ப்ரசோதயாத்', 'Om vṛiṣhabha-dhvajāya vidmahe, kṛiṇi-hastāya dhīmahi, tanno guru prachodayāt'], fl: 'yellow flowers, mullai', cl: 'yellow', gr: 'Bengal gram (kondai kadalai)', sm: 'arasu (peepal)', t: 'Alangudi; Thiruchendur',
+  d: ['Worship Dakshinamurthy on Thursdays.', 'Give chickpea sundal or yellow sweets to devotees and the poor.', 'Respect teachers and elders.']},
+ Venus: {g: ['ஓம் அஸ்வ த்வஜாய வித்மஹே, தனுர் ஹஸ்தாய தீமஹி, தன்னோ சுக்ர ப்ரசோதயாத்', 'Om ashva-dhvajāya vidmahe, dhanur-hastāya dhīmahi, tanno shukra prachodayāt'], fl: 'white lotus', cl: 'white silk', gr: 'field beans (mochai)', sm: 'athi (fig)', t: 'Kanjanur',
+  d: ['Worship Lakshmi (Ashtalakshmi) on Fridays.', 'Give clothes to women in need, or help with a poor girl’s wedding.', 'Traditional: tie 27 white field beans in a white cloth and keep it in the puja room.']},
+ Saturn: {g: ['ஓம் காக த்வஜாய வித்மஹே, கட்க ஹஸ்தாய தீமஹி, தன்னோ மந்த ப்ரசோதயாத்', 'Om kāka-dhvajāya vidmahe, khaḍga-hastāya dhīmahi, tanno manda prachodayāt'], fl: 'blue lily (karunkuvalai)', cl: 'black', gr: 'sesame (ellu)', sm: 'vanni (shami)', t: 'Thirunallar; Kuchanur',
+  d: ['On Saturdays, light a sesame-oil lamp in an iron lamp.', 'Put out sesame rice for crows each day.', 'Worship Hanuman (vadai or betel-leaf garland) or Ganesha on Saturdays.', 'Give black gram or a black cloth to workers and the poor.']},
+ Rahu: {g: ['ஓம் நாக த்வஜாய வித்மஹே, பத்ம ஹஸ்தாய தீமஹி, தன்னோ ராகு ப்ரசோதயாத்', 'Om nāga-dhvajāya vidmahe, padma-hastāya dhīmahi, tanno rāhu prachodayāt'], fl: 'mandharai', cl: 'black or blue', gr: 'black gram (ulundhu)', sm: 'arugu (durva grass)', t: 'Thirunageswaram; Sri Kalahasti',
+  d: ['Worship Durga during Rahu kalam, especially on Sundays.', 'Pray to Kala Bhairava on Sunday evenings in Rahu kalam.', 'Offer bilva and vanni leaves at a Shiva temple.']},
+ Ketu: {g: ['ஓம் அஸ்வ த்வஜாய வித்மஹே, சூல ஹஸ்தாய தீமஹி, தன்னோ கேது ப்ரசோதயாத்', 'Om ashva-dhvajāya vidmahe, shūla-hastāya dhīmahi, tanno ketu prachodayāt'], fl: 'red lily (sevvalli)', cl: 'multicoloured', gr: 'horse gram (kollu)', sm: 'dharbai grass', t: 'Keezhaperumpallam; Sri Kalahasti',
+  d: ['Worship Ganesha, especially on Sankatahara Chaturthi.', 'Give horse gram to those in need.', 'Meditate quietly; Ketu responds to spiritual practice.']}
+};
+function grTaCard(b, why) {
+  const G = GR_TA[b];
+  return `<div class="rcard"><div class="rh">${pdot(b)}<span class="rn">${b}</span>${why ? `<span class="muted" style="font-size:12px">${esc(why)}</span>` : ''}</div>
+   <p class="ta-g">${G.g[0]}<br><i>${G.g[1]}</i></p>
+   <p style="font-size:13px">Gayatri: 108 times a day, facing east. <b>Temple:</b> ${esc(G.t)}. <b>Offerings:</b> ${esc(G.fl)} flowers, ${esc(G.cl)} cloth, ${esc(G.gr)}; samith wood ${esc(G.sm)}.</p>
+   <ul class="ta-d">${G.d.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
+}
+const KSY_T = [['Anantha','அனந்த','Struggle early in life; things change for the better after about 27.'],['Kulika','குளிகை','Care with money, inheritance and health; better after about 32.'],['Vasuki','வாசுகி','Obstacles at work and friction with siblings; better after about 36.'],['Sankhapala','சங்கபால','A worry tends to sit over home life; better after about 42.'],['Padma','பத்ம','Matters of children and friends need care; better after about 48.'],['Mahapadma','மகா பத்ம','Common in public and political life: power and fame come later; better after about 54.'],['Takshaka','தட்சக','Relationships need patience; the book advises against marrying in a hurry.'],['Karkotaka','கார்க்கோடக','Inheritance from the father may be slow to come; keep paperwork and insurance in order.'],['Sankhachooda','சங்க சூட','Life moves in ups and downs; steadier after about 36.'],['Ghataka','கடக','Career obstacles at first, then high positions; better after about 47.'],['Vishadhara','விஷ்தார','Travel or living abroad, and concern through children; better after about 48.'],['Sheshanaga','சேஷ நாக','Hidden opposition, but good learning and recognition later in life.']];
+function kalaSarpaInfo() {
+  const r = C.P.Rahu.lon, inArc = b => ((C.P[b].lon - r + 360) % 360) < 180;
+  const sv = ['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn'], a = sv.filter(inArc);
+  if (a.length && a.length < 7) return null;
+  const h = C.P.Rahu.house; return {h, T: KSY_T[h - 1], dir: a.length === 7 ? 'Rahu to Ketu' : 'Ketu to Rahu'};
+}
+function pitruSigns() {
+  const P = C.P, L = h => J.SIGN_LORD[(C.lagna + h - 1) % 12], out = [];
+  const node = b => ['Rahu','Ketu'].includes(J.NAKS[P[b].nak][1]);
+  if (node('Jupiter')) out.push(`Jupiter is in ${J.NAKS[P.Jupiter.nak][0]}, a ${J.NAKS[P.Jupiter.nak][1]} star`);
+  ['Rahu','Ketu'].forEach(n => { if (P[n].sign === P.Jupiter.sign) out.push(`Jupiter is with ${n}`); });
+  ['Rahu','Ketu','Saturn'].forEach(n => { if (P[n].sign === P.Sun.sign) out.push(`the Sun is with ${n} (father’s side)`); if (P[n].sign === P.Moon.sign) out.push(`the Moon is with ${n} (mother’s side)`); });
+  if (P[L(6)].house === 9) out.push(`the 6th lord ${L(6)} sits in the 9th`);
+  if (P[L(9)].house === 12) out.push(`the 9th lord ${L(9)} sits in the 12th`);
+  if (P.Moon.house === 6) out.push('the Moon is in the 6th');
+  else if (L(6) !== 'Moon' && P[L(6)].sign === P.Moon.sign) out.push(`the Moon is with the 6th lord ${L(6)}`);
+  return out;
+}
+function tamilDoshaHTML(R) {
+  const pl = [...new Set([...(R.strengthen || []).map(x => x.planet), ...(C.cur ? [C.cur.md.lord, C.cur.ad.lord] : [])])];
+  const why = b => { const s = (R.strengthen || []).find(x => x.planet === b); return s ? s.why : 'runs your current period'; };
+  const rest = Object.keys(GR_TA).filter(b => !pl.includes(b));
+  const K = kalaSarpaInfo(), ps = pitruSigns();
+  const n0 = C.P.Moon.nak, bad = [3, 7, 11].map(k => (n0 + k) % 27), tn = Math.floor(J.sidLon('Moon', new Date())/(360/27)) % 27;
+  const NM = i => J.NAKS[i][0];
+  return `<div class="section"><h3>Dosham &amp; pariharam: Tamil Navagraha remedies</h3>
+   <p class="lead">From the Tamil tradition: each planet’s Gayatri mantra, its Navagraha temple, its flower, cloth, grain and sacred wood, and simple practices. Shown for the planets your chart asks you to pacify${C.cur ? ' and your current period lords' : ''}.</p>
+   <div class="rgrid">${pl.map(b => grTaCard(b, why(b))).join('')}</div>
+   <details class="drem"><summary>The other planets</summary><div class="rgrid">${rest.map(b => grTaCard(b, '')).join('')}</div></details>
+   <h4>Best days for remedies</h4>
+   <p>The book says not to begin remedies on the 4th, 8th or 12th star from your birth star. For ${NM(n0)}, avoid <b>${bad.map(NM).join(', ')}</b> days. Today the Moon is in <b>${NM(tn)}</b>: ${bad.includes(tn) ? '<span class="bad-t">wait a day or two before starting a remedy.</span>' : '<span class="good-t">a fine day to start.</span>'} After marriage, the book also avoids those stars counted from your spouse’s birth star.</p>
+   <h4>Kala Sarpa (Tamil tradition)</h4>
+   ${K ? `<p>All seven planets lie on one side of the Rahu–Ketu axis (${K.dir}), with Rahu in your ${J.ORD(K.h)} house: <b>${K.T[0]} Kala Sarpa</b> (${K.T[1]}). ${esc(K.T[2])}</p>` : `<p>No Kala Sarpa: at least one planet lies outside the Rahu–Ketu axis. The book says that when even one planet breaks out, there is no dosham.</p>`}
+   <p class="muted">The book itself says Kala Sarpa need not be feared: it troubles mainly when other planets are weak. It is not found in Parashara, and in this app’s own test of past events it was no more common on event days than on any other day.${K ? ' Remedies: worship at Sri Kalahasti or Thirunageswaram, and in Rahu kalam offer naagalinga flowers, bilva and vanni leaves.' : ''}</p>
+   <h4>Pitru dosham (ancestors)</h4>
+   ${ps.length ? `<p>The book’s signs found in your chart: ${ps.map(esc).join('; ')}.</p>` : '<p>None of the book’s signs of pitru dosham are in your chart.</p>'}
+   <p>Remedy, good for anyone: on Amavasya (new moon), offer water and sesame (tarpanam) to your departed elders and feed someone in need. Mahalaya Bharani, during Mahalaya Paksha, is the most important day. A shraddham on an Amavasya falling on Anusham, Poosam, Punarpoosam, Visakam, Poorattathi, Thiruvathirai, Swathi, Sathayam or Avittam is especially valued. Pitru puja is done at Sri Kalahasti and Rameswaram.</p>
+   <details class="drem"><summary>Doshams from conduct, and their remedies</summary><ul>
+    <li><b>Anna dosham (food):</b> food bought with dishonest money, cooked in anger, in an unclean place, with stale or ill-matched ingredients, or too heavy (rajasic and tamasic), is said to disturb the mind. Remedy: eat simple sattvic food cooked with love at home.</li>
+    <li><b>Vanjitha dosham:</b> from wronging sisters. Remedy: help your sisters, or give to poor girls.</li>
+    <li><b>Bandha dosham:</b> from betraying people who trusted you. Remedy: help the women of your father’s and mother’s families (aunts and their daughters).</li>
+    <li><b>Kalpitha dosham:</b> from misleading someone who loved you. Remedy: help older women in need.</li>
+    <li><b>Pranakala dosham:</b> from marrying only for money or status, ignoring compatibility. Remedy: give to orphaned girls.</li>
+    <li><b>Brahmahatti dosham:</b> from serious wrongs, chiefly ingratitude, neglecting parents, insulting teachers, harming cows or stealing temple property. Remedy: serve your parents, daily worship, Thiruvasagam or Thevaram recitation, and Pradosham worship.</li></ul></details>
+   <p class="note">From A. Kannan’s <i>Thosamum Pariharamum</i> and common Tamil temple tradition, summarised. The book also recommends fasting. It is left out here: please don’t fast or do forceful breathing exercises because of your epilepsy, and keep taking your medicines. Learn a mantra’s pronunciation from a priest. Traditional, untested.</p></div>`;
+}
 function tRemedies() {
   const R = J.remedies(C, C.cur);
   const cl = C.cur ? [C.cur.md.lord, C.cur.ad.lord] : [];
@@ -7467,6 +7586,7 @@ function tRemedies() {
   <div class="section"><h3>Planets to pacify</h3><p class="lead">These planets are weak, afflicted or ruling your current period${cl.length ? ` (${cl.join(' and ')})` : ''}. Pacify them with good deeds, charity of their grain, their mantra, or worship of their deity rather than with gems. Read the stanza a few times, then repeat the mantra.</p>
    <div class="rgrid">${R.strengthen.map(s => pacifyCard(s.planet, s.why)).join('')}</div>
    <p class="note">The book gives mantras only in Devanagari to discourage mispronunciation. Learn them from a priest or a competent astrologer. With a stotra, devotion matters most. With a mantra, devotion and correct pronunciation both matter.</p></div>
+  ${tamilDoshaHTML(R)}
   <div class="section"><h3>Worship and fasting</h3><div class="rgrid">
    ${R.worship.map(w => `<div class="rcard"><div class="rh"><span class="rn">Worship ${w.planet}</span></div><p style="font-size:14px">${esc(w.why)}. Propitiate ${esc(J.PD[w.planet].deity)}, or read ${w.planet}’s 108 names daily.</p></div>`).join('')}
    ${R.fasting.map(f => `<div class="rcard"><div class="rh"><span class="rn">Fast on ${f.day}</span></div><p style="font-size:14px">${w2(f)}.</p></div>`).join('')}
