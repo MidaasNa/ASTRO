@@ -315,6 +315,7 @@ article.ev.ev-bad{border-left:4px solid var(--bad)}
 .drem{margin-top:6px}.drem summary{cursor:pointer;color:var(--accent);font-weight:600}.drem ul{margin:6px 0 0;padding-left:18px}.drem li{margin:3px 0}
 .ta-g{font-size:13px;line-height:1.5;margin:6px 0;padding:6px 8px;border-left:3px solid var(--accent);background:rgba(255,255,255,.03)}.ta-d{margin:4px 0 0;padding-left:18px;font-size:13px}.ta-d li{margin:2px 0}
 .vb{margin:8px 0;padding:8px 10px;border:1px solid rgba(255,255,255,.12);border-radius:8px}.vb-frame{width:100%;height:70vh;border:0;background:#fff;margin-top:6px;border-radius:6px}
+.rect-fit{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}.rect-fit>div{flex:1 1 160px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:2px}.rect-fit b{font-size:22px}.rect-fit span{font-size:12px}
 .aspguide{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 .ag-rules{font-size:13.5px} .ag-rules ul{margin:4px 0 6px 18px;padding:0}
 .ag-pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0} .ag-pick span{font-size:12.5px;color:var(--muted);margin-right:2px}
@@ -3668,7 +3669,7 @@ const LESSONS = [
   <p>The lagna is <i>you</i>: your body, temperament and the lens through which the whole chart is read. Its owner, the <b>lagna lord</b>, is the most personal planet in your chart.</p>
   <p>Finer details (divisional charts, exact dasa dates) change within minutes. Astrologers check a birth time against known life events; this is called <b>rectification</b>.</p>
   ${lnSimple('Moon sign = your mind. Lagna = your body and life path. Sun sign = your soul. Vedic astrology gives the lagna and Moon the most weight.')}
-  ${lnMine(`<p>Your lagna is ${lnS(C.lagna)}, so your lagna lord is ${lnPl(J.SIGN_LORD[C.lagna])}, sitting in your ${J.ORD(C.P[J.SIGN_LORD[C.lagna]].house)} house (${C.P[J.SIGN_LORD[C.lagna]].dignity}). Your time was rectified against your life events (father’s passing, your daughter’s birth), which fixed it to about 23:39–23:40.</p>`)}`,
+  ${lnMine(`<p>Your lagna is ${lnS(C.lagna)}, so your lagna lord is ${lnPl(J.SIGN_LORD[C.lagna])}, sitting in your ${J.ORD(C.P[J.SIGN_LORD[C.lagna]].house)} house (${C.P[J.SIGN_LORD[C.lagna]].dignity}). Your written horoscope (Revati, Meenam, Mesham lagna) was given as 23:50 clock time, likely from the Vakya panchangam. Testing 16 dated life events against dasas, divisional charts and Jupiter–Saturn transits put the best fit at about 23:27–23:32, so the app uses 23:30.</p>`)}`,
   quiz: [['Roughly how often does the rising sign change?', ['Every 2 hours', 'Every day', 'Every month'], 0],
          ['The lagna lord is…', ['the planet that owns your rising sign', 'always the Sun', 'the planet in the 7th house'], 0]]},
 
@@ -6333,25 +6334,29 @@ const MYEV_KINDS = {
 };
 // the events you have told me about, pre-filled for your own birth chart only (edit or delete them freely)
 const MYEV_SEED = [
+  {d: '2003-10', kind: 'health', txt: 'Left hand fracture in 8th standard; in hospital about 3 months'},
   {d: '2013-05', kind: 'edu', txt: 'Completed MCA'},
+  {d: '2013-06', kind: 'health', txt: 'In hospital with a kidney infection (after MCA)'},
   {d: '2013-07', e: '2014-07', kind: 'jobless', txt: 'Without a job for about a year'},
   {d: '2014', kind: 'mind', txt: 'Brain fog began; trouble recognising names and faces'},
   {d: '2016-05', kind: 'edu', txt: 'Completed MBA'},
-  {d: '2016-06', e: '2017-02', kind: 'joblost', txt: '1st job (₹8,000): boss angry, isolated me, asked me to leave after 8 months'},
+  {d: '2016-04-15', kind: 'jobnew', txt: 'Joined 1st job'},
+  {d: '2016-04-15', e: '2017-02', kind: 'joblost', txt: '1st job (₹8,000): boss angry, isolated me, asked me to leave after 8 months'},
   {d: '2017-03', e: '2017-11', kind: 'joblost', txt: '2nd job: boss angry when I resigned, rusticated after 8 months'},
   {d: '2017-12', e: '2018-06', kind: 'joblost', txt: '3rd job: company moved away, left after 6 months'},
   {d: '2018-07', e: '2019-07', kind: 'joblost', txt: '4th job: company went bankrupt, last 3 months unpaid'},
   {d: '2019-08', kind: 'jobnew', txt: 'Joined current company (still there)'},
   {d: '2022-06', kind: 'marriage', txt: 'Married'},
   {d: '2023-01-30', kind: 'father', txt: 'Father passed away'},
-  {d: '2023-08-19', kind: 'child', txt: 'Daughter born'}
+  {d: '2023-08-19', kind: 'child', txt: 'Daughter born'},
+  {d: '2026-11-05', kind: 'home', txt: 'First bike bought with my own money'}
 ];
 const myevKey = () => C && C.inp ? `jk-myev|${C.inp.dv}|${String(C.inp.tv).slice(0, 5)}|${(+C.inp.lat).toFixed(2)}|${(+C.inp.lon).toFixed(2)}` : null;
-const isMyChart = () => C && C.inp && C.inp.dv === '1990-08-11' && /^23:(3|4)/.test(String(C.inp.tv)) && Math.abs(C.inp.lat - 13.08) < 0.2;
+const isMyChart = () => C && C.inp && C.inp.dv === '1990-08-11' && /^23:[2-5]/.test(String(C.inp.tv)) && Math.abs(C.inp.lat - 13.08) < 0.2;
 function myEvents() {
   const k = myevKey(); if (!k) return [];
   const saved = store.get(k);
-  if (Array.isArray(saved)) { const f = saved.filter(x => !(x.d === '2003-10' && /^Epilepsy began/.test(x.txt || ''))); if (f.length !== saved.length) store.set(k, f); return f; }
+  if (Array.isArray(saved)) { const f = saved.filter(x => !(x.d === '2003-10' && /^Epilepsy began/.test(x.txt || ''))); if (isMyChart()) [['jk-myev-bike', {d: '2026-11-05', kind: 'home', txt: 'First bike bought with my own money'}], ['jk-myev-frac', {d: '2003-10', kind: 'health', txt: 'Left hand fracture in 8th standard; in hospital about 3 months'}], ['jk-myev-kid', {d: '2013-06', kind: 'health', txt: 'In hospital with a kidney infection (after MCA)'}], ['jk-myev-job1', {d: '2016-04-15', kind: 'jobnew', txt: 'Joined 1st job'}]].forEach(([fk, ev]) => { if (!store.get(fk)) { if (!f.some(x => x.d === ev.d && x.kind === ev.kind)) f.push(ev); if (fk === 'jk-myev-job1') f.forEach(x => { if (x.kind === 'joblost' && x.d === '2016-06' && /^1st job/.test(x.txt || '')) x.d = '2016-04-15'; }); store.set(fk, 1); } }); if (f.length !== saved.length) store.set(k, f); return f; }
   return isMyChart() ? MYEV_SEED.map(x => ({...x})) : [];
 }
 function setMyEvents(list) { const k = myevKey(); if (k) store.set(k, list); }
@@ -8153,6 +8158,46 @@ function vargaHouse(vc, h, what) {
   const word = mal && ADV.varga === 'd30' ? {strong: 'well protected', good: 'protected', mixed: 'some vulnerability', weak: 'vulnerable'}[v] : v;
   return `<li><b>${J.ORD(h)} house</b> (${esc(what)}): ${J.SIGNS[sg]}. Its lord <b style="color:${advCol(lord)}">${lord}</b> sits in the ${J.ORD(lh)}${ld ? `, ${ld}` : ''}. ${occ.length ? `Occupied by ${occ.map(b => `<b style="color:${advCol(b)}">${b}</b>${vDig(b, sg) ? ` (${vDig(b, sg)})` : ''}`).join(', ')}.` : 'No planets there.'} ${chip(word, cls)}</li>`;
 }
+// ---- chart strength ranking (D1–D10 available in the app)
+const VRANK_LIST = ['d1', 'd2', 'd3', 'd4', 'd7', 'd9', 'd10'];
+const VRANK_HOUSE = {d2: 2, d3: 3, d4: 4, d7: 5, d9: 7, d10: 10}; // the matching house in the main chart (D1)
+function vrankDig(b, s) {
+  if (J.EXALT[b][0] === s) return ['exalted', 4, '▲'];
+  if ((J.EXALT[b][0] + 6) % 12 === s) return ['debilitated', -4, '▼'];
+  if (J.OWN[b].includes(s)) return ['own sign', 3, '★'];
+  const r = J.natRel(b, J.SIGN_LORD[s]);
+  return r === 'friend' ? ['friend’s sign', 1, ''] : r === 'enemy' ? ['enemy’s sign', -1.5, ''] : ['neutral', 0, ''];
+}
+function vrankScore(v) {
+  const vc = J.vargaChart(C, v), L = vc.L, hs = b => (vc.P[b] - L + 12) % 12 + 1;
+  let sc = 0; const plus = [], minus = [];
+  J.SEVEN.forEach(b => { const [d, p, m] = vrankDig(b, vc.P[b]); sc += p; if (p >= 3) plus.push(`${b} ${m} ${d}`); else if (p <= -4) minus.push(`${b} ▼ debilitated`); else if (p < 0) minus.push(`${b} in an ${d}`); });
+  const ll = J.SIGN_LORD[L], llh = hs(ll), llp = [1, 4, 5, 7, 9, 10].includes(llh) ? 2 : [6, 8, 12].includes(llh) ? -2 : 0; sc += llp;
+  if (llp > 0) plus.push(`lagna lord ${ll} in the ${J.ORD(llh)}`); else if (llp < 0) minus.push(`lagna lord ${ll} in the ${J.ORD(llh)}`);
+  const good = ['Jupiter', 'Venus', 'Mercury', 'Moon'].filter(b => [1, 4, 5, 7, 9, 10].includes(hs(b))); sc += good.length;
+  if (good.length) plus.push(`${good.join(', ')} in good houses`);
+  const th = VRANK_HOUSE[v];
+  if (th) { // the main chart must promise it too: lord of the matching D1 house
+    const lord = J.SIGN_LORD[(C.lagna + th - 1) % 12], lh = C.P[lord].house, [ld, lp] = vrankDig(lord, C.P[lord].sign);
+    const hp = [1, 4, 5, 7, 9, 10].includes(lh) ? 2 : [2, 11].includes(lh) ? 1 : [6, 8, 12].includes(lh) ? -2 : 0, dp = lp >= 3 ? 1 : lp <= -4 ? -1 : 0;
+    sc += hp + dp; const txt = `D1 ${J.ORD(th)} lord ${lord} in the ${J.ORD(lh)}${dp ? ' (' + ld + ')' : ''}`;
+    if (hp + dp > 0) plus.push(txt); else if (hp + dp < 0) minus.push(txt + (lh === 12 ? ': comes late, costly, or not in your own name' : lh === 8 ? ': obstacles and delays' : lh === 6 ? ': comes through struggle or loans' : ''));
+  }
+  return {v, sc: Math.round(sc * 10) / 10, lagna: J.SIGNS[L], plus, minus};
+}
+function vargaRankHTML() {
+  if (!C) return '';
+  const rows = VRANK_LIST.map(vrankScore).sort((a, b) => b.sc - a.sc), top = rows[0].sc;
+  const tag = (sc, i) => i === 0 ? chip('best of your charts', 'good') : sc >= 10 ? chip('well supported', 'good') : sc >= 4 ? chip('fair', 'ok') : sc >= 0 ? chip('needs support', 'mixed') : chip('weak', 'bad');
+  return `<div class="section"><h3>Which divisional chart is strongest</h3>
+   <p>Each chart is scored on three things: how comfortable the seven planets are there (exalted +4, own sign +3, friend’s sign +1, enemy’s sign −1.5, debilitated −4), where the chart’s lagna lord sits (+2 in houses 1, 4, 5, 7, 9 or 10; −2 in 6, 8 or 12), +1 for each of Jupiter, Venus, Mercury and the Moon in those good houses, and a check in the main chart: the lord of the matching D1 house (2nd for D2, 3rd for D3, 4th for D4, 5th for D7, 7th for D9, 10th for D10) scores +2 in houses 1, 4, 5, 7, 9 or 10, +1 in the 2nd or 11th, −2 in the 6th, 8th or 12th, ±1 more if exalted, own sign or debilitated.</p>
+   <p><b>Read this as a comparison of your own charts, not a forecast.</b> The top chart is the area of life with the most promise compared with your other areas, not compared with anyone else (a brother’s or friend’s results come from their own charts). Promise also needs timing: results come in the dasas of the planets that are strong in that chart, so check the Dasas tab before expecting anything.</p>
+   <div class="tablewrap"><table class="remtab"><thead><tr><th>Rank</th><th>Chart</th><th>About</th><th>Lagna</th><th>Score</th><th>Strengths</th><th>Weak points</th></tr></thead><tbody>
+   ${rows.map((r, i) => `<tr${r.sc === top ? ' style="font-weight:600"' : ''}><td>${i + 1}</td><td>${r.v.toUpperCase()} ${J.VARGA_INFO[r.v][0]}</td><td>${esc(J.VARGA_INFO[r.v][1])}</td><td>${r.lagna}</td><td>${r.sc} ${tag(r.sc, i)}</td><td>${r.plus.join('; ') || '—'}</td><td>${r.minus.join('; ') || '—'}</td></tr>`).join('')}
+   </tbody></table></div>
+   <p class="note">D5, D6 and D8 are not in the app (the book uses them little). This is a quick ranking, not the full Vimsopaka bala. The D1 and D2 scores are reliable at any nearby birth time; D7, D9 and D10 depend on the exact minute, so check the birth-time sensitivity above.</p></div>`;
+}
+
 function advVargas() {
   const v = ADV.varga, vc = J.vargaChart(C, v), [nm, sig] = J.VARGA_INFO[v], [back, fwd] = vargaWindow(v);
   const seg = `<div class="seg" role="group" aria-label="Divisional chart">${VARGA_ORDER.map(k => `<button type="button" data-advv="${k}" aria-pressed="${v === k}">${k.toUpperCase()}</button>`).join('')}</div>`;
@@ -8178,7 +8223,7 @@ function advVargas() {
    <div class="adv-two">${miniChart(vc.L, vc.P, v.toUpperCase() + ' ' + nm, sig)}
     <div><h4>${v.toUpperCase()} ${nm}: ${esc(sig)}</h4>${body}
      <p class="note">Birth-time sensitivity: this chart’s lagna stays in ${J.SIGNS[vc.L]} if the true birth time is between <b>${back.toFixed(0)} min earlier</b> and <b>${fwd.toFixed(0)} min later</b> than entered. ${chip(sens === 'good' ? 'reliable' : sens === 'mixed' ? 'check the time' : 'time-critical', sens)}</p></div></div></div>
-   <div class="section"><h3>Strength across the vargas</h3><p>A planet that is exalted (▲) or in its own sign (★) in many divisional charts gives steady results; one debilitated (▼) in several needs support.</p>${tbl}</div>`;
+   <div class="section"><h3>Strength across the vargas</h3><p>A planet that is exalted (▲) or in its own sign (★) in many divisional charts gives steady results; one debilitated (▼) in several needs support.</p>${tbl}</div>${vargaRankHTML()}`;
 }
 
 // ---- 8. KP
@@ -8338,24 +8383,72 @@ function myevCheckWith(x, evs) {
   const s = myevStart(x), e = myevEnd(x), areas = k[1] === 'career' ? ['career', 'job'] : k[1] === 'job' ? ['job', 'career'] : [k[1]];
   return evs.filter(p => p.start <= e && p.end >= s).some(p => p.themes.some(t => areas.includes(t.area) && t.good === k[2]));
 }
+// event weights, the divisional chart that confirms each kind, and the houses transits must touch
+const RECT_W = {marriage: 3, child: 3, father: 3, home: 3, jobnew: 2, joblost: 2, jobless: 2, edu: 2, move: 2, fatherill: 2, health: 1, mind: 1, gain: 1, loss: 1, good: 1, bad: 1};
+const RECT_V = {marriage: ['d9', [7], 'D9 7th'], child: ['d7', [5], 'D7 5th'], father: ['d12', [9], 'D12 9th'], fatherill: ['d12', [9], 'D12 9th'], jobnew: ['d10', [10], 'D10 10th'], joblost: ['d10', [10], 'D10 10th'], jobless: ['d10', [10], 'D10 10th'], edu: ['d24', [4, 5], 'D24 4th/5th'], home: ['d4', [4], 'D4 4th']};
+const RECT_T = {marriage: [7], child: [5], father: [9], fatherill: [9], jobnew: [10], joblost: [10], jobless: [10], edu: [4, 5], home: [4], move: [9, 12], health: [6, 8], mind: [4], gain: [2, 11], loss: [8, 12]};
+const RECT_TC = {};
+function rectTransit(d) { // Jupiter and Saturn signs on a date (cached: the same for every candidate time)
+  const k = +d; if (!RECT_TC[k]) { const T = J.transitPositions(d); RECT_TC[k] = {Jupiter: Math.floor(T.Jupiter.lon/30), Saturn: Math.floor(T.Saturn.lon/30)}; } return RECT_TC[k];
+}
+const RECT_ASP = {Jupiter: [0, 4, 6, 8], Saturn: [0, 2, 6, 9]};
+function rectEvent(rc, x, evs) {
+  const w = RECT_W[x.kind] || 1, d = new Date((+myevStart(x) + +myevEnd(x))/2), out = {w, dasa: 0, varga: null, tr: null, max: w};
+  if (myevCheckWith(x, evs)) out.dasa = w;
+  const V = RECT_V[x.kind];
+  if (V && J.VARGA_FN[V[0]]) { out.max += w; const f = J.VARGA_FN[V[0]], lg = f(rc.L.lon), cd = J.currentDasa(rc, d);
+    if (cd) { const lords = [...new Set([cd.md.lord, cd.ad.lord])], hit = lords.filter(b => { const h = (f(rc.P[b].lon) - lg + 12) % 12 + 1; return V[1].includes(h) || (!['Rahu', 'Ketu'].includes(b) && V[1].some(t => J.SIGN_LORD[(lg + t - 1) % 12] === b)); });
+      out.varga = {ok: hit.length > 0, txt: `${V[2]}: ${hit.length ? hit.join(' & ') + ' linked' : 'no link'} (${lords.join('–')})`}; if (hit.length) out.dasa += 0, out.vs = w; } }
+  const H = RECT_T[x.kind];
+  if (H) { out.max += w; const T = rectTransit(d), tg = H.map(h => (rc.lagna + h - 1) % 12), on = b => tg.some(t => RECT_ASP[b].includes((t - T[b] + 12) % 12));
+    const ju = on('Jupiter'), sa = on('Saturn'); out.tr = {n: ju + sa, txt: ju && sa ? 'double transit' : ju ? 'Jupiter only' : sa ? 'Saturn only' : 'neither'}; out.ts = (ju && sa) ? w : (ju || sa) ? w/2 : 0; }
+  out.total = out.dasa + (out.vs || 0) + (out.ts || 0);
+  return out;
+}
 function advRectify() {
   const win = ADV.win, step = ADV.step, key = win + '|' + step + '|' + C.opt.ayan + C.opt.node;
   const rows = (C._ts && C._ts.key === key) ? C._ts.rows : (C._ts = {key, rows: J.timeScan(C.inp, win, step)}).rows;
-  const L = myEvents().filter(x => MYEV_KINDS[x.kind] && MYEV_KINDS[x.kind][1]), opts = myevOpts();
-  if (L.length) for (const r of rows) if (r.score === undefined) { const evs = J.lifeEvents(r.C, opts); r.score = L.filter(x => myevCheckWith(x, evs)).length; }
-  let best = L.length ? Math.max(...rows.map(r => r.score)) : null; if (best !== null && Math.min(...rows.map(r => r.score)) === best) best = null;
+  const L = myEvents().filter(x => MYEV_KINDS[x.kind]), opts = myevOpts(), sig = JSON.stringify(L);
+  let MAX = 0;
+  if (L.length) for (const r of rows) { if (r._sig !== sig) { const evs = J.lifeEvents(r.C, opts); r.ev = L.map(x => rectEvent(r.C, x, evs)); r._sig = sig; }
+    r.sd = r.ev.reduce((a, e) => a + e.dasa, 0); r.sv = r.ev.reduce((a, e) => a + (e.vs || 0), 0); r.st = r.ev.reduce((a, e) => a + (e.ts || 0), 0); r.score = r.sd + r.sv + r.st; MAX = r.ev.reduce((a, e) => a + e.max, 0); }
+  const scores = rows.map(r => r.score), best = L.length ? Math.max(...scores) : null, flat = best === null || Math.min(...scores) === best;
   const tm = m => { const t = new Date(C.inp.utcMs + C.inp.tz*3600e3 + m*60e3); return t.toISOString().slice(11, 16); };
+  // best-fit: the run of neighbouring rows sharing the top score, preferring the run nearest the given time
+  let fit = '';
+  if (!flat) { const runs = []; rows.forEach((r, i) => { if (r.score === best) { if (runs.length && runs[runs.length - 1].b === i - 1) runs[runs.length - 1].b = i; else runs.push({a: i, b: i}); } });
+    runs.sort((x, y) => Math.min(...[x.a, x.b].map(i => Math.abs(rows[i].m))) - Math.min(...[y.a, y.b].map(i => Math.abs(rows[i].m))));
+    const R = runs[0], mid = rows[Math.round((R.a + R.b)/2)], half = ((rows[R.b].m - rows[R.a].m) + step)/2;
+    const second = Math.max(...rows.filter((r, i) => i < R.a || i > R.b).map(r => r.score), -1), margin = best - second;
+    const conf = margin >= 0.1*MAX ? ['clear', 'good'] : margin > 0 ? ['slight', 'mixed'] : ['tied', 'bad'];
+    fit = `<div class="rect-fit"><div><span class="muted">Best-fit birth time</span><b>${tm(mid.m)}</b><span>± ${half} min (${tm(rows[R.a].m)}–${tm(rows[R.b].m)})</span></div>
+      <div><span class="muted">Score</span><b>${+best.toFixed(1)}</b><span>of ${MAX} possible</span></div>
+      <div><span class="muted">Lead over other times</span><b>${chip(conf[0], conf[1])}</b><span>${margin > 0 ? `+${+margin.toFixed(1)} points` : 'no lead'}</span></div></div>
+      ${runs.length > 1 ? `<p class="muted">Other windows with the same score: ${runs.slice(1).map(x => `${tm(rows[x.a].m)}–${tm(rows[x.b].m)}`).join(', ')}.</p>` : ''}`;
+    advRectify.bestRow = mid; }
   const cols = [['lag', 'Lagna', r => `${J.SIGNS[r.lag]} ${r.lagDeg.toFixed(1)}°`, r => r.lag], ['d9', 'D9 lagna', r => J.SIGNS[r.d9], r => r.d9], ['d10', 'D10 lagna', r => J.SIGNS[r.d10], r => r.d10],
     ['d7', 'D7 lagna', r => J.SIGNS[r.d7], r => r.d7], ['d12', 'D12 lagna', r => J.SIGNS[r.d12], r => r.d12], ['moon', 'Moon', r => `${J.NAKS[r.moonNak][0]} ${r.moonPada}`, r => r.moonNak*4 + r.moonPada]];
-  const body = rows.map((r, i) => `<tr class="${r.m === 0 ? 'cur' : ''}${best !== null && r.score === best ? ' best' : ''}"><td class="mono">${r.m > 0 ? '+' : ''}${r.m} min</td><td class="mono">${tm(r.m)}</td>${cols.map(([, , f, k]) => `<td class="${i && k(rows[i - 1]) !== k(r) ? 'chg' : ''}">${f(r)}</td>`).join('')}${L.length ? `<td class="mono">${r.score}/${L.length}</td>` : ''}</tr>`).join('');
+  const f1 = x => +x.toFixed(1);
+  const body = rows.map((r, i) => `<tr class="${r.m === 0 ? 'cur' : ''}${!flat && r.score === best ? ' best' : ''}"><td class="mono">${r.m > 0 ? '+' : ''}${r.m} min</td><td class="mono">${tm(r.m)}</td>${cols.map(([, , f, k]) => `<td class="${i && k(rows[i - 1]) !== k(r) ? 'chg' : ''}">${f(r)}</td>`).join('')}${L.length ? `<td class="mono">${f1(r.sd)}</td><td class="mono">${f1(r.sv)}</td><td class="mono">${f1(r.st)}</td><td class="mono"><b>${f1(r.score)}</b></td>` : ''}</tr>`).join('');
   const segs = (k, f) => { const out = []; for (const r of rows) { const v = k(r); if (!out.length || out[out.length - 1].v !== v) out.push({v, a: r.m, b: r.m, lbl: f(r)}); else out[out.length - 1].b = r.m; } return out; };
   const sum = cols.map(([id, n, f, k]) => { const s = segs(k, r => f(r).replace(/ [\d.]+°$/, '')); return s.length === 1 ? `<li><b>${n}</b>: ${s[0].lbl} throughout. ${chip('safe', 'good')}</li>` : `<li><b>${n}</b>: ${s.map(x => `${x.lbl} (${x.a > 0 ? '+' : ''}${x.a} to ${x.b > 0 ? '+' : ''}${x.b} min)`).join(' → ')}. ${chip('changes', 'mixed')}</li>`; }).join('');
+  const B = advRectify.bestRow && !flat ? advRectify.bestRow : rows.find(r => r.m === 0), Z = rows.find(r => r.m === 0) || rows[Math.floor(rows.length/2)];
+  const yes = (v, t) => v ? `<span class="good-t">✓</span> ${t}` : `<span class="muted">✗ ${t}</span>`;
+  const evRows = L.length ? L.map((x, i) => { const e = B.ev[i], z = Z.ev[i]; return `<tr><td class="mono">${esc(x.d)}${x.e ? '→' + esc(x.e) : ''}</td><td>${esc(MYEV_KINDS[x.kind][0])}<br><span class="muted" style="font-size:12px">${esc(x.txt || '')}</span></td><td class="mono">${e.w}</td>
+     <td>${yes(e.dasa > 0, 'dasa')}</td><td>${e.varga ? yes(e.varga.ok, esc(e.varga.txt)) : '<span class="muted">—</span>'}</td><td>${e.tr ? yes(e.tr.n > 0, e.tr.txt) : '<span class="muted">—</span>'}</td><td class="mono"><b>${f1(e.total)}</b>${B !== Z ? ` <span class="muted">(${f1(z.total)})</span>` : ''}/${e.max}</td></tr>`; }).join('') : '';
   return `<div class="section"><h3>Birth-time check</h3>
-   <p>If the birth time is uncertain (for example ±10 minutes), this shows which parts of the chart stay the same and which change inside that window. Parts that never change are safe to rely on; parts that change need the time confirmed (hospital record, the doctor’s note for a caesarean) or are judged from life events.</p>
-   <div class="adv-nav">Window: ${[10, 20, 30].map(w => `<button type="button" class="btn ghost${win === w ? ' on' : ''}" data-advwin="${w}">±${w} min</button>`).join(' ')}</div>
+   <p>If the birth time is uncertain, this tests every time in the window against the life events you logged and finds the time that explains them best. It also shows which parts of the chart stay the same and which change.</p>
+   <div class="adv-nav">Window: ${[10, 20, 30].map(w => `<button type="button" class="btn ghost${win === w ? ' on' : ''}" data-advwin="${w}">±${w} min</button>`).join(' ')} <span class="muted">(step ${step} min)</span></div>
+   ${L.length ? (flat ? '<p class="note">Every time in this window scores the same against your events, so they cannot decide between them. Add more events with exact dates, especially marriage, children’s births, parents’ deaths and job changes.</p>' : fit) : ''}
    <h4>Summary</h4><ul>${sum}</ul>
-   <div class="tablewrap"><table class="rect"><thead><tr><th>Shift</th><th>Time</th>${cols.map(c => `<th>${c[1]}</th>`).join('')}${L.length ? '<th>Events matched</th>' : ''}</tr></thead><tbody>${body}</tbody></table></div>
-   <p class="note">Shaded cells change from the row above. ${L.length ? `The last column counts how many of the ${L.length} life events you logged (Life events tab) fall in a period whose prediction matches them; ${best === null ? 'every time in this window matches equally well, so the events cannot decide between them' : 'the <b>best-matching rows are outlined</b>'}. Use this as a hint, not proof: many events are needed before the count means much.` : 'Log real life events in the Life events tab (dates of studies, jobs, marriage, health problems) and this table will also score each time against them.'} Dasa dates shift by about ${Math.abs((rows[rows.length - 1].C.dasa.MD[1].start - rows[0].C.dasa.MD[1].start)/864e5/(rows.length - 1)).toFixed(0)} days per ${step}-minute step, which matters little.</p></div>`;
+   <div class="tablewrap"><table class="rect"><thead><tr><th>Shift</th><th>Time</th>${cols.map(c => `<th>${c[1]}</th>`).join('')}${L.length ? '<th>Dasa</th><th>Divisional</th><th>Transit</th><th>Score</th>' : ''}</tr></thead><tbody>${body}</tbody></table></div>
+   ${L.length ? `<h4>Event by event${B !== Z ? ` at the best-fit time ${tm(B.m)} <span class="muted">(your entered time in brackets)</span>` : ''}</h4>
+   <div class="tablewrap"><table class="remtab"><thead><tr><th>Date</th><th>Event</th><th>Weight</th><th>Dasa match</th><th>Divisional chart</th><th>Jupiter–Saturn transit</th><th>Points</th></tr></thead><tbody>${evRows}</tbody></table></div>` : ''}
+   <p class="note"><b>How the score works.</b> Each event is weighted: 3 for marriage, a child’s birth, a parent’s death or buying a home; 2 for job changes, studies, moves and a parent’s illness; 1 for the rest. It earns its weight up to three times:
+    (1) <b>Dasa:</b> the running period predicts that kind of event;
+    (2) <b>Divisional chart:</b> the main or sub-period lord sits in, or rules, the matching house of the divisional chart for that topic (D9 7th for marriage, D7 5th for children, D12 9th for father, D10 10th for career, D24 4th/5th for education, D4 4th for home). These charts change within minutes, so they do most of the work of pinning the time;
+    (3) <b>Transit:</b> Jupiter and Saturn both touch the event’s house from your lagna (the double-transit rule; half points for one of them).
+    Shaded cells change from the row above. ${L.length ? '' : 'Log real life events in the Life events tab and this table will score each time against them. '}Treat the best-fit time as a strong hint, not proof: the more events with exact dates, the more it means. Narrow the window to ±10 min to see the best time minute by minute.</p></div>`;
 }
 
 // ---------- Gochara vedha (Phaladeepika ch.26): a good transit is blocked when another planet sits in its vedha house (counted from the birth Moon)
@@ -8632,6 +8725,13 @@ function tDetails() {
 
 // ---------- boot ----------
 function boot() {
+  // one-time move of the user's own chart from 23:38 to 23:30 (event-based rectification, Dec 2026)
+  if (!store.get('jk-time2330')) {
+    const mine = x => x && x.dt === '1990-08-11' && /^23:38/.test(String(x.tm)) && Math.abs(x.lat - 13.08) < 0.2;
+    const b = store.get('jk-birth'); if (mine(b)) { b.tm = '23:30'; store.set('jk-birth', b); }
+    const L = store.get('jk-profiles'); if (Array.isArray(L) && L.some(mine)) store.set('jk-profiles', L.map(x => mine(x) ? Object.assign({}, x, {tm: '23:30'}) : x));
+    store.set('jk-time2330', 1);
+  }
   const saved = store.get('jk-birth');
   showAsp = store.get('jk-asp') === true; applyAspToggle();
   if (store.get('jk-tref') === 'moon') tRef = 'moon';
