@@ -4832,6 +4832,69 @@ function nakPersHTML(n, who) {
   const P = NAK_PERS[n];
   return `<p><b>Strengths:</b> ${esc(P[0])}</p><p><b>Watch for:</b> ${esc(P[1])}</p><p><b>Work that tends to suit:</b> ${esc(P[2])}.</p>${who ? `<p class="muted">${who}</p>` : ''}`;
 }
+// ---------- Tamil numerology (En Sothida Jothi, Selvi S.P. Velan Saroja): five numbers from the birth date ----------
+const NUM_PL = [null, ['Sun','மேன்மை','excellence: leadership, dignity, standing out'], ['Moon','மென்மை','gentleness: feeling, imagination, care for others'], ['Jupiter','போதனை','teaching: knowledge, advice, guiding others'], ['Rahu','பகை','struggle: rivalry and unconventional ways; wins through effort'], ['Mercury','தோழமை','friendship: easy with people, trade, communication'], ['Venus','ரசனை','appreciation: beauty, art, comfort, enjoyment'], ['Ketu','சோதனை','testing: life tests you and builds inner strength'], ['Saturn','வேதனை','hardship: slow, hard-won results that last; patience pays'], ['Mars','சாதனை','achievement: courage, drive, getting things done']];
+const digSum = x => { let n = String(x).replace(/\D/g, '').split('').reduce((a, c) => a + +c, 0); while (n > 9) n = String(n).split('').reduce((a, c) => a + +c, 0); return n || 9; };
+function numerology(dv) {
+  const [y, m, d] = dv.split('-'), D = digSum(+d), M = digSum(+d + +m), Y = digSum(String(+d) + y), V = digSum(String(+d) + String(+m) + y), R = digSum(D + M + Y + V);
+  return {D, M, Y, V, R};
+}
+const NUM_KEY = [null, 'excellence', 'gentleness', 'wisdom', 'persistence', 'friendship', 'appreciation', 'inner strength', 'patient, lasting results', 'achievement'];
+const NUM_POS = {
+ D: ['Date number', 'திகதி எண்', 'the soil', 'Your birth date alone. It shows your everyday nature: the personality people meet first and how you are from day to day.'],
+ M: ['Month number', 'மாத எண்', 'water and nourishment', 'Date plus month. It shows what helps you grow and how you deal with the people and world around you.'],
+ Y: ['Year number', 'வருட எண்', 'water and nourishment', 'Date plus year. It shows the conditions around you: the support, surroundings and opportunities your life grows in.'],
+ V: ['Destiny number', 'விதி எண்', 'the seed', 'The whole birth date. It shows the basic pattern your life grows from, the direction of your path.'],
+ R: ['Result number', 'வினைவு எண்', 'the harvest', 'The four numbers above added together. It shows how your efforts tend to pay off overall.']};
+const NUM_MEAN = [null,
+ {t: ['A drive to stand out and do things well', 'Leadership: you take charge and decide when needed', 'Self-respect; you want fair treatment', 'You grow through responsibility'], w: 'Pride or stubbornness, and feeling hurt when efforts go unrecognised.', p: 'Take on responsibility; respect your father and seniors; offer water to the rising Sun on Sundays.'},
+ {t: ['Gentle, soft-spoken and approachable', 'Sensitive to moods and atmosphere', 'Caring, cooperative, prefers harmony', 'Imaginative and intuitive'], w: 'Mood swings, taking words to heart, worrying too much, holding hurt inside.', p: 'Keep a calm routine and regular sleep; speak up gently; care for your mother; pray on Mondays.'},
+ {t: ['Learning, books and wise people around you', 'Help comes through teachers, elders and mentors', 'Others come to you for advice; teaching suits you', 'Goodwill and protection when you act honestly'], w: 'Trusting advice without checking, overdoing food or comfort, over-optimism.', p: 'Keep learning; find good mentors and mentor others; pray to Dakshinamurthy on Thursdays.'},
+ {t: ['Your own way of doing things, unconventional ideas', 'Rivalry and competition sharpen you', 'Success through persistence against odds', 'Interest in technology, foreign things and the new'], w: 'Conflict, restlessness, shortcuts and sudden changes of plan.', p: 'Avoid shortcuts and risky deals; keep a fixed routine; pray to Durga during Rahu kalam.'},
+ {t: ['Friendly and easy with people', 'Quick mind; good at trade, speech and writing', 'Adaptable and curious', 'Good at networks and partnerships'], w: 'Scattered energy, nervous tension, saying too much.', p: 'Read documents twice; study and write; worship Vishnu on Wednesdays.'},
+ {t: ['Love of beauty, art and comfort', 'Charm and a good sense of taste', 'Warm in relationships', 'Enjoys life and makes others enjoy it'], w: 'Overspending, indulgence and laziness.', p: 'Be careful with money; appreciate your partner; pray to Lakshmi on Fridays.'},
+ {t: ['Life tests you and builds inner strength', 'Deep, reflective and spiritual', 'Good at research and getting to the root of things', 'Detached; not ruled by possessions'], w: 'Sudden breaks, giving up too soon, feeling alone.', p: 'Meditate; finish what you start; worship Ganesha.'},
+ {t: ['Results come slowly and steadily, and they last', 'Rewards hard work, discipline and honesty', 'Often favours the second half of life', 'Patience and endurance are your strengths'], w: 'Delays and impatience; shortcuts rarely work for an 8.', p: 'Keep your word; help workers and the elderly; light a sesame-oil lamp on Saturdays; pray to Hanuman.'},
+ {t: ['Courage and drive', 'Gets things done; finishes what others start', 'Protective of family and friends', 'Energy for sport, building and action'], w: 'Temper, haste and quarrels.', p: 'Put energy into exercise; drive carefully; worship Murugan on Tuesdays.'}];
+function numChartTie(pl) {
+  const P = C.P[pl], out = [];
+  const dig = ['Rahu', 'Ketu'].includes(pl) ? '' : {exalted: ', exalted', moolatrikona: ', in its moolatrikona', own: ', in its own sign', debilitated: ', debilitated'}[P.dignity] || '';
+  out.push(`${pl} sits in your ${J.ORD(P.house)} house (${HOUSE_SHORT[P.house]})${dig}${P.lordOf.length ? `${dig ? ',' : ''} and rules your ${P.lordOf.map(J.ORD).join(' and ')}` : ''}.`);
+  const L = DSTR_LBL(dasaLordScore(pl).sc); out.push(`As a period lord the app rates it ${L[0].toLowerCase()}${L[2] ? ' ' + L[2] : ''}.`);
+  const now = Date.now(), cur = C.cur;
+  if (cur && cur.md.lord === pl) out.push(`You are in its mahadasa now (to ${J.fmt(cur.md.end)}).`);
+  else if (cur && cur.ad.lord === pl) out.push(`Its sub-period is running now (to ${J.fmt(cur.ad.end)}).`);
+  else { const a = cur && (cur.md.ads || []).find(x => x.lord === pl && +x.start > now); const m = (C.dasa.MD || []).find(x => x.lord === pl && +x.start > now);
+    if (a) out.push(`Its next sub-period starts ${J.fmt(a.start)}.`); else if (m) out.push(`Its mahadasa starts ${J.fmt(m.start)}.`); }
+  return out.join(' ');
+}
+function numMeaningHTML(N) {
+  const card = k => { const n = N[k], A = NUM_POS[k], M = NUM_MEAN[n], pl = NUM_PL[n][0];
+    return `<div class="rcard"><div class="rh">${pdot(pl)}<span class="rn">${A[0]} ${n}</span><span class="muted" style="font-size:12px">${A[1]} · ${pl} · ${NUM_PL[n][1]} · ${A[2]}</span></div>
+     <p style="font-size:13px" class="muted">${A[3]}</p>
+     <ul class="ta-d">${M.t.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+     <p style="font-size:13px"><b>Watch for:</b> ${esc(M.w)}</p>
+     <p style="font-size:13px"><b>In your chart:</b> ${esc(numChartTie(pl))}</p>
+     <p style="font-size:13px"><b>To make the most of it:</b> ${esc(M.p)}</p></div>`; };
+  const same = N.D === N.V ? `<p>Your date and destiny numbers are both ${N.D} (${NUM_PL[N.D][0]}): your everyday nature and your life path point the same way, so living true to your temperament moves you forward.</p>` : '';
+  const sum = `<p><b>Together:</b> the soil is ${NUM_KEY[N.D]} (${N.D}); the nourishment is ${NUM_KEY[N.M]} (${N.M}) and ${NUM_KEY[N.Y]} (${N.Y}); the seed is ${NUM_KEY[N.V]} (${N.V}); the harvest is ${NUM_KEY[N.R]} (${N.R}).</p>`;
+  return `<details class="drem" open><summary>What your numbers mean</summary>${sum}${same}<div class="rgrid">${['D', 'M', 'Y', 'V', 'R'].map(card).join('')}</div></details>`;
+}
+function numerologyHTML() {
+  if (!C || !C.inp || !C.inp.dv) return '';
+  const N = numerology(C.inp.dv), row = (lbl, ta, n, what) => `<tr><td><b>${lbl}</b><br><span class="muted">${ta}</span></td><td class="mono" style="font-size:20px"><b>${n}</b></td><td>${pdot(NUM_PL[n][0])}${NUM_PL[n][0]}</td><td><b>${NUM_PL[n][1]}</b> ${esc(NUM_PL[n][2])}</td><td class="muted">${what}</td></tr>`;
+  return `<article><h3>Your numbers (எண் சோதிடம்)</h3>
+   <p>Tamil numerology works out five numbers from your birth date (${C.inp.dv.split('-').reverse().join('-')}) and gives each one a ruling planet.</p>
+   <div class="tablewrap"><table class="remtab"><thead><tr><th>Number</th><th></th><th>Planet</th><th>Quality</th><th>What it shows</th></tr></thead><tbody>
+    ${row('Date', 'திகதி எண்', N.D, 'your basic nature: the soil')}
+    ${row('Month', 'மாத எண்', N.M, 'date + month: how you relate and grow')}
+    ${row('Year', 'வருட எண்', N.Y, 'date + year: the conditions around you')}
+    ${row('Destiny', 'விதி எண்', N.V, 'the whole date: the seed of your life')}
+    ${row('Result', 'வினைவு எண்', N.R, 'the four numbers added: the harvest')}
+   </tbody></table></div>
+   ${numMeaningHTML(N)}
+   <p class="note">The book compares the date number to the soil, the destiny number to the seed and the result number to the harvest. Digits are added until one figure remains. From <i>En Sothida Jothi</i> (Selvi S.P. Velan Saroja, Trincomalee). I wrote the meanings, chart links and practices myself, and softened the book’s labels for 4, 7 and 8 (hostility, trial, suffering). Numerology is separate from your birth chart. Traditional, untested.</p></article>`;
+}
 function birthStarHTML() {
   const n = Math.floor(C.P.Moon.lon / (360/27)) % 27, N = J.NAKS[n];
   const ln = Math.floor(C.L.lon / (360/27)) % 27;
@@ -6270,7 +6333,6 @@ const MYEV_KINDS = {
 };
 // the events you have told me about, pre-filled for your own birth chart only (edit or delete them freely)
 const MYEV_SEED = [
-  {d: '2003-10', kind: 'health', txt: 'Epilepsy began and left hand fractured in 8th standard; in hospital for months'},
   {d: '2013-05', kind: 'edu', txt: 'Completed MCA'},
   {d: '2013-07', e: '2014-07', kind: 'jobless', txt: 'Without a job for about a year'},
   {d: '2014', kind: 'mind', txt: 'Brain fog began; trouble recognising names and faces'},
@@ -6289,7 +6351,7 @@ const isMyChart = () => C && C.inp && C.inp.dv === '1990-08-11' && /^23:(3|4)/.t
 function myEvents() {
   const k = myevKey(); if (!k) return [];
   const saved = store.get(k);
-  if (Array.isArray(saved)) return saved;
+  if (Array.isArray(saved)) { const f = saved.filter(x => !(x.d === '2003-10' && /^Epilepsy began/.test(x.txt || ''))); if (f.length !== saved.length) store.set(k, f); return f; }
   return isMyChart() ? MYEV_SEED.map(x => ({...x})) : [];
 }
 function setMyEvents(list) { const k = myevKey(); if (k) store.set(k, list); }
@@ -6715,6 +6777,37 @@ const BODY_PLANET = {
   Rahu:['Unusual or hard-to-diagnose conditions, poisons, allergies','—','Mysterious illness, allergies, phobias, addictions, infections'],
   Ketu:['Sudden or hidden conditions, nerves, wounds','—','Sudden fevers, cuts, viral illness, conditions that are hard to pin down']
 };
+// ---------- Siddha medical astrology (Maruthuvamum Sothidamum, Dr. S. Sivashanmugaraja, M.D.(S)) ----------
+const SID_HOUSE = ['', 'Head', 'Face and eyes', 'Neck and ears', 'Shoulders and heart', 'Chest and stomach', 'Joints and lower belly', 'Private parts and reproductive organs', 'Anus and excretion', 'Thighs', 'Knees', 'Shins and ankles', 'Feet'];
+const SID_PL = {Sun: ['Eyes; pitta (bile)', 'Stomach ache, skin eruptions, heat-related complaints, eye trouble, one-sided headache'], Moon: ['Mind; kapha (phlegm)', 'Indigestion, loose motions, colds and chills, blood-related complaints, worry'], Mars: ['Blood', 'Vomiting, dysentery, headaches, blood-related complaints and bleeding'], Mercury: ['Vata (wind), nerves', 'Stiffness of hands and legs, wind (vata) complaints, sores on the neck'], Jupiter: ['Fat, growths', 'Lumps and swellings, troubles of the private parts, heavy bleeding'], Venus: ['Uterus and reproductive system', 'Boils, piles, reproductive and sexual-health complaints, colic, pain in one eye'], Saturn: ['Urinary system and kidneys', 'Wind (vata) and joint complaints, colic, bone weakness, urinary complaints'], Rahu: ['Reproductive organs', 'Poisoning, allergies, fainting, fertility problems'], Ketu: ['Reproductive organs', 'Poisoning, allergies, fainting, fertility problems']};
+function siddhaHealthHTML() {
+  const P = C.P, L = h => J.SIGN_LORD[(C.lagna + h - 1) % 12], LL = L(1), ben = b => C.natBenefic(b), mal = b => !ben(b);
+  const sees = (b, sg) => P[b].sign === sg || (C.grahaAspects[sg] || []).includes(b);
+  const touch = (x, f) => J.PL.filter(b => b !== x && f(b) && sees(b, P[x].sign));
+  const inH = h => J.PL.filter(b => P[b].house === h);
+  const good = [], watch = [];
+  const dg = P[LL].dignity, fr = NAT_REL(LL, J.SIGN_LORD[P[LL].sign]) === 'friend';
+  if (['exalted', 'moolatrikona', 'own'].includes(dg) || fr) good.push(`Your lagna lord ${LL} is ${dg === 'exalted' ? 'exalted' : fr ? 'in a friend’s sign' : 'in its own sign'}`);
+  const lb = touch(LL, ben); if (lb.length) good.push(`Your lagna lord ${LL} is joined or aspected by the benefic ${lb.join(' and ')}`);
+  const l8b = touch(L(8), ben); if (l8b.length) good.push(`Your 8th lord ${L(8)} is aspected or joined by ${l8b.join(' and ')}`);
+  const b1 = inH(1).filter(ben); if (b1.length) good.push(`A benefic (${b1.join(', ')}) sits in your lagna`);
+  if (inH(12).some(ben) && inH(2).some(ben)) good.push('Benefics sit on both sides of your lagna (12th and 2nd)');
+  const dus = [6, 8, 12].map(L).filter(x => x !== LL && P[x].sign === P[LL].sign); if (dus.length) watch.push(`Your lagna lord ${LL} is with ${[...new Set(dus)].join(' and ')}, a lord of the 6th, 8th or 12th`);
+  const lm = touch(LL, mal); if (lm.length) watch.push(`Your lagna lord ${LL} is joined or aspected by ${lm.join(' and ')}`);
+  ['Moon', 'Mercury'].forEach(b => { if (P[b].house === 1) { const m = touch(b, mal); if (m.length) watch.push(`${b} is in your lagna with ${m.join(' and ')} on it`); } });
+  const m6 = inH(6).filter(mal); if (m6.length && touch(L(6), mal).length) watch.push(`A malefic (${m6.join(', ')}) is in your 6th and your 6th lord ${L(6)} is with malefics`);
+  const plRows = Object.keys(SID_PL).map(b => `<tr><td>${pdot(b)}<b>${b}</b></td><td>${esc(SID_PL[b][0])}</td><td>${esc(SID_PL[b][1])}</td><td>${J.ORD(P[b].house)}: ${esc(SID_HOUSE[P[b].house].toLowerCase())}</td></tr>`).join('');
+  const hRows = SID_HOUSE.slice(1).map((t, i) => { const h = i + 1, occ = inH(h); return `<tr><td>${J.ORD(h)}</td><td>${esc(t)}</td><td>${J.SIGNS[(C.lagna + i) % 12]}</td><td>${occ.length ? occ.map(b => pdot(b) + b).join(', ') : '<span class="muted">—</span>'}</td></tr>`; }).join('');
+  return `<div class="pr-phases" style="margin-top:18px"><h3>Siddha view: houses, planets and health</h3>
+   <p class="lead">From a Siddha doctor’s book on medicine and astrology. It counts the body from your lagna: the 1st house is the head and the 12th the feet. Each planet is linked with a body system and with typical complaints.</p>
+   <h4 style="margin:10px 0 6px">Your health pointers</h4>
+   ${good.length ? `<p><b class="good-t">Supporting health:</b></p><ul>${good.map(x => `<li>${esc(x)}.</li>`).join('')}</ul>` : ''}
+   ${watch.length ? `<p><b>Worth looking after:</b></p><ul>${watch.map(x => `<li>${esc(x)}.</li>`).join('')}</ul>` : ''}
+   ${!good.length && !watch.length ? '<p class="muted">None of the book’s pointers apply to your chart.</p>' : ''}
+   <h4 style="margin:14px 0 6px">Houses and body parts (from lagna)</h4><div class="tablewrap"><table class="remtab bodytab"><thead><tr><th>House</th><th>Body part</th><th>Your sign</th><th>Planets there</th></tr></thead><tbody>${hRows}</tbody></table></div>
+   <h4 style="margin:14px 0 6px">Planets, body systems and complaints</h4><div class="tablewrap"><table class="remtab bodytab"><thead><tr><th>Planet</th><th>Body system</th><th>Typical complaints</th><th>In your chart</th></tr></thead><tbody>${plRows}</tbody></table></div>
+   <p class="note">Summarised from <i>Maruthuvamum Sothidamum</i> (Dr. S. Sivashanmugaraja, M.D. (Siddha)). This tradition maps the 12 houses from lagna onto the body, while the Body map above maps the 12 signs from Aries, so the two lists differ. Left out: the book’s parts on judging recovery from the day an illness starts, and on choosing a day to begin treatment. Never wait for a "good day" to see a doctor. These are traditional links, not diagnoses: for any symptom, see a doctor. Traditional, untested.</p></div>`;
+}
 function bodyMap() {
   const P = C.P, run = C.cur ? [C.cur.md.lord, C.cur.ad.lord] : [], hard = b => ['Rahu', 'Ketu'].includes(b) || (['Saturn', 'Mars'].includes(b) && !['own', 'moolatrikona', 'exalted'].includes(P[b].dignity));
   const pScore = b => (PRED_DIG[P[b].dignity] || 0) - (P[b].combust ? 1.5 : 0) - ([6, 8, 12].includes(P[b].house) ? 1 : 0);
@@ -6866,6 +6959,7 @@ function tPredict() {
   ${houseBuyTimeline()}
   <div class="pr-grid">${cards.join('')}</div>
   ${bodyMap()}
+  ${siddhaHealthHTML()}
   <p class="note" style="margin-top:14px">Ratings combine house strength (the lord’s placement and dignity, occupants and aspects), the significator planets and yogas. “Needs effort” means the area develops with effort or delays, not that it is denied. Timing windows show only Medium or High confidence sub-periods. Remedies follow chapter 34 of the book (Remedies tab has the mantras and details).</p>`;
 }
 
@@ -6949,7 +7043,7 @@ function tOverview() {
   const hard = C.yogas.filter(y => y.strength === 'challenging');
   const strongP = J.PL.filter(b => J.verdict(C, b)[1] === 'good'), weakP = J.PL.filter(b => J.verdict(C, b)[1] === 'bad');
   return challengesSection() + `<p class="lead">A first reading of the three references the book calls the “tripod of life”: lagna (body and true self), Moon (mind) and Sun (soul). Then the atma karaka and how the world perceives you.</p>
-  <div class="ov">${items.map(i => `<article><h3>${esc(i.h)}</h3><p>${esc(i.t)}</p></article>`).join('')}${birthStarHTML()}
+  <div class="ov">${items.map(i => `<article><h3>${esc(i.h)}</h3><p>${esc(i.t)}</p></article>`).join('')}${birthStarHTML()}${numerologyHTML()}
   <article><h3>At a glance</h3><p>${strongP.length ? `<b>Strongest planets:</b> ${strongP.join(', ')}. ` : ''}${weakP.length ? `<b>Needing support:</b> ${weakP.join(', ')}. ` : ''}${top.length ? `<b>Notable yogas:</b> ${top.map(y => y.name).join(', ')}. ` : ''}${hard.length ? `<b>Watch:</b> ${hard.map(y => y.name).join(', ')}.` : ''}</p>
   <p class="note"><a href="#" data-goto="planets">Read each planet’s effects</a> · <a href="#" data-goto="remedies">See remedies</a></p></article></div>`;
 }
@@ -7565,7 +7659,7 @@ function tamilDoshaHTML(R) {
     <li><b>Kalpitha dosham:</b> from misleading someone who loved you. Remedy: help older women in need.</li>
     <li><b>Pranakala dosham:</b> from marrying only for money or status, ignoring compatibility. Remedy: give to orphaned girls.</li>
     <li><b>Brahmahatti dosham:</b> from serious wrongs, chiefly ingratitude, neglecting parents, insulting teachers, harming cows or stealing temple property. Remedy: serve your parents, daily worship, Thiruvasagam or Thevaram recitation, and Pradosham worship.</li></ul></details>
-   <p class="note">From A. Kannan’s <i>Thosamum Pariharamum</i> and common Tamil temple tradition, summarised. The book also recommends fasting. It is left out here: please don’t fast or do forceful breathing exercises because of your epilepsy, and keep taking your medicines. Learn a mantra’s pronunciation from a priest. Traditional, untested.</p></div>`;
+   <p class="note">From A. Kannan’s <i>Thosamum Pariharamum</i> and common Tamil temple tradition, summarised. The book also recommends fasting; it is left out here. Learn a mantra’s pronunciation from a priest. Traditional, untested.</p></div>`;
 }
 function tRemedies() {
   const R = J.remedies(C, C.cur);
@@ -7984,7 +8078,7 @@ function tattvaHTML() {
    <div class="tat-grid"><div><h4>Planets by their own element</h4>${['Fire', 'Earth', 'Air', 'Water', 'Ether'].map(e => tb(e, B.cnt[e], 9)).join('')}</div>
    <div><h4>Signs they sit in (with the lagna)</h4>${['Fire', 'Earth', 'Air', 'Water'].map(e => tb(e, B.sgn[e], 10)).join('')}</div></div>
    <p>Your chart leans to <b>${sgMost[0][0].toLowerCase()}</b> signs (${sgMost[0][1]} of 10)${sgLeast.length ? `, with no ${sgLeast.map(x => x.toLowerCase()).join(' or ')}` : ''}. In tradition, a strong element shows your natural style and a missing one a quality to build consciously.</p>
-   <p class="note">Classical attributions, traditional and untested. The same elements are used in Ayurveda (the three doshas) and in choosing remedies. The remedies here are free everyday habits that feed the planet’s element; they are not medical treatment. With epilepsy, avoid forceful or fast breathing practices (such as kapalabhati or bhastrika) and fasting.</p></div>`;
+   <p class="note">Classical attributions, traditional and untested. The same elements are used in Ayurveda (the three doshas) and in choosing remedies. The remedies here are free everyday habits that feed the planet’s element; they are not medical treatment.</p></div>`;
 }
 function bhavaBalaHTML() {
   const B = bhavaBala(C), max = Math.max(...B.map(r => r.rupas)), r2 = x => (x/60).toFixed(2);
