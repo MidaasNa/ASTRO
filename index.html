@@ -4813,10 +4813,51 @@ async function vbookShow(page, box) {
    <p class="muted">PDF page ${page} of your copy. If the page doesn’t show here, open the file yourself and go to page ${page}. <button type="button" class="sky-ylink vb-forget">Choose a different file</button></p>`;
   box.querySelector('.vb-forget').addEventListener('click', async () => { VBOOK.file = null; VBOOK.url = null; try { const db = await VBOOK.db(); db.transaction('f', 'readwrite').objectStore('f').delete('vasiya'); } catch (e) {} vbookShow(page, box); });
 }
+// vasiya book, summarised in my own words (not the author's text): what each star's eight-line prayer asks for
+const VB_GIST = [
+  'Calls Ashwini to come and look on you with grace, so that sorrow ends; asks for the great light of grace and for the comfort the star itself enjoys.',
+  'Calls Bharani in its fullness to lift you to a higher state, to dwell at the point between your brows, to give you meaningful work, and to come as an ascetic’s blessing, with compassion.',
+  'Calls Krittika to bring prosperity to one in need, to come like plentiful rain, to show kindness, and to place the great light of grace in your hands; ends by calling on Shiva.',
+  'Calls Rohini to arrive on a wondrous chariot, to remove your troubles quickly, to come as the jewel of tapas and of Shiva, and to grant compassion and a life of ease.',
+  'Calls Mrigashira to open the door of your mind, to give grace and plenty at once, and to give you light and a good life; you promise to seek no one else.',
+  'Calls Ardra (Thiruvathirai) to show compassion, to come as Shiva’s light, and to give lasting prosperity and good fortune to one in need.',
+  'Calls Punarvasu to give gold and wealth, to be your own kin and pride, to come as the great light of grace, and to bring prosperity to one in need.',
+  'Calls Pushya (Poosam) to come close and bless, as one who has become Shiva; asks for grace at once and for the inner eye of joy to open now.',
+  'Calls Ashlesha as a lord whose very name is sweet to say; asks for the kindness of light, for Shiva’s light, and for the great light of grace, with praise from a full heart.',
+  'Calls Magha to live in your heart and bring joy, to come as the light of Chidambaram so you may live well, and to be your treasure and your strength, with compassion.',
+  'Calls Purva Phalguni (Pooram) to grant success in this world and the next, never to leave you but to guide you, to come as the light beyond the three natures, and to help you progress.',
+  'Calls Uttara Phalguni (Uthiram) as lord and power of grace; asks for good ability and for the light of the supreme, and to dwell in your heart, offered with full praise.',
+  'Calls Hasta to protect you like a mother, to come in the form of light with the goddess’s light, and to make your mind glad.',
+  'Calls Chitra again and again to come and grant accomplishment (siddhi), as the supreme mother and the supreme light, giving light every day; addresses it as a wondrous siddha.',
+  'Calls Swati as pure Shiva to come quickly and enter your whole being, to grant the power that accomplishes all, and to give grace like a mother.',
+  'Calls Vishakha to change the hold of fate, to give a place in the light, to kindle the light within, to rise in your spiritual practice, and to guide you as Shiva.',
+  'Calls Anuradha to give wondrous strength and the goddess’s grace, to give bliss, to settle within you and remove your fears, to grant accomplishment, and to come as your family deity.',
+  'Calls Jyeshtha, who builds and lives in strong forts, to come with you, to raise you up, to protect you in the world, and to give the true light of grace; you want only it.',
+  'Calls Mula, who knows past, present and future, to stay with you always and give the rising light of compassion, the deity’s grace and quick help.',
+  'Calls Purva Ashadha (Pooradam), who lives in splendour and is near you like a mother, to come at once as light and cool moonlight, to end your sorrows, and to open the way to heaven.',
+  'Calls Uttara Ashadha (Uthiradam) to grant accomplishment, to come with the dancing lord of Chidambaram, to give a fine life and victorious grace quickly, and to bring well-being.',
+  'Calls Shravana (Thiruvonam) to give divine grace, to stand as the essence of good qualities, to dance the dance of compassion, and to give you a good place in life.',
+  'Calls Dhanishtha (Avittam) to protect you from great loss, to bring position and good name, to give the key to the highest space, to keep death away, and to unite inner and outer life.',
+  'Calls Shatabhisha (Sathayam) to give you the feet of the goddess’s power, to unite inner and outer life, to bring well-being and the light of compassion, and to give great wisdom.',
+  'Calls Purva Bhadrapada (Poorattathi) to rise in fullness and dwell in your mind, to give the light of grace and the goddess’s treasure, to come as the true guru, and to let you live well.',
+  'Calls Uttara Bhadrapada (Uthirattathi) to come quickly with Shiva and Shakti, to give good qualities and the eight siddhis, to free you from fear of death, as ruler of the universe.',
+  'Calls Revati to take form in this worship, to join you to the self-shining light, to bring joy and end sorrow completely, and to make you one with Shiva.'];
+const VB_HOW = `<details class="vb-mine"><summary>In my own words: the prayer, the yantra and the method</summary>
+  <p class="muted">This is my summary of the book, not the author’s text and not a mantra in itself. The actual Tamil prayer and the exact yantra are on the book page.</p>
+  <p><b>The prayer:</b> __GIST__</p>
+  <p><b>The yantra:</b> a diamond-shaped grid of single Tamil syllables, one cell at the top and bottom, widening to about ten cells across the middle. Read row by row, it weaves the star’s name together with words from the prayer, such as light (jothi), grace (arul), come (vaa) and Shiva. To use it, copy it exactly from the book onto clean paper, a board or a copper plate.</p>
+  <p><b>The method the book gives:</b></p><ol>
+   <li><b>Who and when:</b> people born in the star do it on their own star day (each time that star returns), in the morning or the evening. The book advises doing it under a qualified person’s guidance.</li>
+   <li>Set up the yantra, either for that day or kept permanently, and sit facing east with it in front of you.</li>
+   <li>First recite the great mantra 21 times (in this Sanmarga tradition, Vallalar’s “Arutperunjothi”), then the star’s prayer 108 times.</li>
+   <li>Offer incense and a lamp, and finish by giving food to others.</li>
+   <li>The book says results begin within 27 days, and that someone who does it 13 times a year for 27 years becomes like a star themselves.</li></ol>
+  <p class="note">⚠ From the book only, traditional and not tested. The prayers only ask for grace, protection and well-being; nothing in them is aimed at harming or controlling anyone.</p></details>`;
 function vasiyaHTML(n) {
   const pg = n + 4;
   return `<div class="vb"><p><b>Vasiya mantra and yantra:</b> the book <i>Natchathirangalai Vasappaduthum Ragasiyam</i> (Sanmarga Siddhar Saram Adigal) gives a letter-grid yantra and eight lines of Tamil prayer for ${J.NAKS[n][0]}, on PDF page ${pg}.</p>
    <p class="muted">Author: Sanmarga Siddhar Saram Adigal (N. Duraisamy), Sanmarga Siddhar Peedam, Saram, Tindivanam, 2004. The author’s own words are shown from your copy of the book below. ⚠ From the book only, not tested.</p>
+   ${VB_HOW.replace('__GIST__', esc(VB_GIST[n]))}
    <button type="button" class="sky-btn vb-open" data-vbp="${pg}">📖 ${J.NAKS[n][0]}: mantra and yantra (page ${pg})</button><div class="vb-box"></div>
    <button type="button" class="sky-btn vb-open" data-vbp="2">📖 How to worship, in the author’s words (page 2)</button><div class="vb-box"></div></div>`;
 }
@@ -7276,6 +7317,80 @@ function tYogas() {
 }
 // ---------- strength of upcoming dasas: planet condition + role for the lagna + shadbala + great-person yogas ----------
 const MPY = {Ruchaka: 'Mars', Hamsa: 'Jupiter', Bhadra: 'Mercury', Malavya: 'Venus', Maalavya: 'Venus', Sasa: 'Saturn', Shasha: 'Saturn'};
+// ---------- nakshatras to strengthen: which stars, why, and how (traditional, gentle practices) ----------
+const nakOf = lon => Math.floor(((lon % 360) + 360) % 360 / (40 / 3)) % 27;
+function nakNextDays(stars) { // next date the transiting Moon enters each star (2-hour steps, 30 days)
+  const out = {}, t0 = Date.now(); let prev = -1;
+  for (let i = 0; i <= 360 && Object.keys(out).length < stars.length; i++) {
+    const d = new Date(t0 + i * 7.2e6), n = nakOf(J.sidLon('Moon', d));
+    if (n !== prev && stars.includes(n) && !(n in out)) out[n] = d; prev = n;
+  }
+  return out;
+}
+// ---------- meditation methods from Vigyan Bhairav Tantra (Osho, The Book of Secrets), chosen by the chart; described in my own words ----------
+const VBT = {
+  pause: ['Notice the natural pause between breaths', 'Each time the in-breath turns to go out, and the out-breath turns to come in, simply be aware of that turning point. Never hold the breath; only notice the pause that is already there.', 'ch. 3, sutras 1–3'],
+  work: ['Breath awareness while you work', 'Keep a little attention on your breathing during daily activity: at your desk, in meetings, while travelling. No extra time needed.', 'ch. 5, sutra 6'],
+  mood: ['Stay centred when a feeling about someone arises', 'When a strong feeling for or against someone comes up, do not fix it on that person. Stay with the feeling inside yourself, centred, and watch it settle.', 'ch. 15, sutra 24'],
+  heart: ['Sink into the heart', 'Let your attention settle in the middle of the chest, as if all the senses were drawn into a lotus at the heart, and rest there.', 'ch. 11, sutra 16'],
+  aum: ['AUM fading into silence', 'Chant AUM slowly, then more and more quietly, until it is only felt inside and silence remains.', 'ch. 27 and 29, sutras 15 and 18'],
+  devotion: ['Devotion (for feeling types)', 'The book gives feeling types a simple path: devotion. Prayer, a lamp for a loved one or your star-day practice done with love all count.', 'ch. 19, sutra 5'],
+  sky: ['Look into the open sky', 'On a heavy day, look at the open blue sky and let your mind become as open and still as it is.', 'ch. 23, sutra 9']
+};
+function meditationHTML() {
+  if (!C) return '';
+  const B = tattvaBalance(), n = e => B.sgn[e], pick = [];
+  const ben4 = ['Jupiter', 'Venus', 'Moon'].filter(b => C.P[b].house === 4), moon12 = [4, 8, 12].includes(C.P.Moon.house);
+  if (n('Air') <= 1) pick.push(['pause', `Air is ${n('Air') ? 'low' : 'missing'} in your chart (${n('Air')} of 10); breath is the air element in its purest form.`], ['work', 'Brings breath awareness into daily life and cools reactions before they build up.']);
+  else pick.push(['pause', 'The simplest method in the book; it steadies any chart.']);
+  if (n('Water') >= 4 || n('Fire') >= 4) pick.push(['mood', `Strong ${[n('Water') >= 4 ? 'water (feelings held inside)' : '', n('Fire') >= 4 ? 'fire (anger and pride)' : ''].filter(Boolean).join(' and ')} ${n('Water') >= 4 && n('Fire') >= 4 ? 'need' : 'needs'} a way to settle without being aimed at others: comparison, frustration with seniors, anger.`]);
+  if (ben4.length || moon12) pick.push(['heart', `${ben4.length ? `${ben4.join(' and ')} in your 4th house, the heart` : ''}${ben4.length && moon12 ? '; ' : ''}${moon12 ? `your Moon in the ${J.ORD(C.P.Moon.house)} house turns the mind inward` : ''}: heart-centring is your natural doorway.`]);
+  pick.push(['aum', `Sound is ether, Jupiter’s element${['exalted', 'own', 'moolatrikona'].includes(C.P.Jupiter.dignity) ? ', and your Jupiter is strong' : ''}; it also suits mantra practice on your star day.`]);
+  if (n('Water') >= 4) pick.push(['devotion', `With ${n('Water')} of 10 in water signs you are a feeling type.`]);
+  pick.push(['sky', 'A light practice for low days: it brings in air and space.']);
+  const rows = pick.map(([k, why], i) => `<tr><td>${i + 1}</td><td><b>${VBT[k][0]}</b><br><small>${VBT[k][1]}</small></td><td><small>${why}</small></td><td><small class="muted">${VBT[k][2]}</small></td></tr>`).join('');
+  return `<div class="section"><h3>Meditation methods for your chart</h3>
+   <p class="lead">From the <i>Vigyan Bhairav Tantra</i> (112 short methods taught by Shiva to Devi), as discussed in Osho’s <i>The Book of Secrets</i>. Chosen for your chart and described in my own words.</p>
+   ${moon12 || C.P.Moon.house === 12 ? `<p>Your Moon (the mind) sits in the ${J.ORD(C.P.Moon.house)} house${C.P.Moon.house === 12 ? ', the house of letting go and liberation' : ''}, so meditation comes naturally to you.</p>` : ''}
+   <div class="tablewrap"><table class="remtab"><thead><tr><th>#</th><th>Method</th><th>Why it fits you</th><th>In the book</th></tr></thead><tbody>${rows}</tbody></table></div>
+   <div class="rect-fit" style="display:block"><b>A simple daily routine (10–15 minutes)</b><ul>
+    <li><b>Morning, 5 minutes:</b> ${VBT[pick[0][0]][0].toLowerCase()}.</li>
+    <li><b>During the day:</b> ${pick.some(p => p[0] === 'work') ? 'breath awareness at work' : 'a few aware breaths every hour'}${pick.some(p => p[0] === 'mood') ? ', and staying centred whenever someone upsets you' : ''}.</li>
+    <li><b>Night, 5–10 minutes:</b> ${pick.some(p => p[0] === 'heart') ? 'sink into the heart, then ' : ''}a few slow AUMs fading into silence.</li></ul>
+    <small class="muted">Pairs well with the evening journal in the element section: words let feelings out, silence lets them settle.</small></div>
+   <p><b>Methods to avoid:</b> holding or stopping the breath on purpose, moving or spinning until exhausted, staring without blinking, pressing the eyes and ears or closing the openings of the head, and the pin-piercing method. They involve strain and can bring dizziness or strong reactions. Keep to gentle methods; if you feel unwell during practice, stop, and check with a doctor before trying anything intense.</p>
+   <p class="note">Chapter and sutra numbers follow Osho’s <i>The Book of Secrets</i>, volume 1. Traditional practice, not medical treatment.</p></div>`;
+}
+function nakStrengthHTML() {
+  if (!C) return '';
+  const S = new Map(), add = (n, role, why) => { if (!S.has(n)) S.set(n, []); S.get(n).push([role, why]); };
+  add(C.P.Moon.nak, 'Your birth star (Janma)', 'the star of your Moon: your mind, feelings and the root of all your dasa periods');
+  add(nakOf(C.L.lon), 'Your lagna star', 'the star rising at birth: your body, health and the way you meet the world');
+  const md = C.cur && C.cur.md, nx = md && C.dasa.MD[C.dasa.MD.findIndex(m => m.lord === md.lord && +m.start === +md.start) + 1];
+  if (md) add(C.P[md.lord].nak, `Star of your current period lord (${md.lord})`, `a period gives the results of the star its lord sits in, so this star colours your ${md.lord} mahadasa until ${J.fmt(md.end)}`);
+  if (nx) add(C.P[nx.lord].nak, `Star of your next period lord (${nx.lord})`, `prepares the ground for your ${nx.lord} mahadasa from ${J.fmt(nx.start)}`);
+  if (C.AK) add(C.P[C.AK].nak, `Star of your soul planet (${C.AK}, atma karaka)`, 'the planet of your deepest purpose; strengthening its star steadies your sense of direction');
+  J.PL.map(b => [b, dasaLordScore(b).sc]).filter(x => x[1] < 0.5).sort((a, b) => a[1] - b[1]).slice(0, 3)
+    .forEach(([b, sc]) => add(C.P[b].nak, `Star holding a weak planet (${b})`, `${b} is ${DSTR_LBL(sc)[0].toLowerCase()} for you; caring for the star it sits in supports it from the root`));
+  const stars = [...S.keys()], next = nakNextDays(stars);
+  const good = [1, 3, 5, 7, 8], bad = [2, 4, 6];
+  const taraStars = idx => Array.from({length: 27}, (_, k) => k).filter(k => idx.includes(((k - C.P.Moon.nak + 27) % 27) % 9)).map(k => J.NAKS[k][0]);
+  const card = n => { const N = J.NAKS[n], T = NAK_TREE[n], B = NAK_BIRD[n], tr = skyTara(n), roles = S.get(n), lord = N[1];
+    return `<div class="rcard"><div class="rh"><span class="rn">${N[0]}</span> ${chip(tr[0], tr[2] > 0 ? 'good' : tr[2] < 0 ? 'bad' : 'ok')}</div>
+     <p style="font-size:14px"><b>Why:</b></p><ul style="font-size:14px">${roles.map(r => `<li><b>${r[0]}:</b> ${esc(r[1])}.</li>`).join('')}</ul>
+     <p style="font-size:14px"><b>Ruled by</b> ${lord}; <b>deity</b> ${esc(NAK_DEITY[n])}.</p>
+     <p style="font-size:14px"><b>How:</b></p><ul style="font-size:14px">
+      <li>On ${N[0]} star day each month${next[n] ? ` (next: <b>${J.fmt(next[n])}</b>)` : ''}, spend a few quiet minutes remembering ${esc(NAK_DEITY[n])}, or simply pray in your usual way.</li>${tr[2] < 0 ? `<li>As a tara this is a <b>${tr[0]}</b> star for you, so use its day for this care only, not for new beginnings. The texts suggest giving ${({Vipat: 'a little jaggery', Pratyak: 'a little salt', Naidhana: 'sesame seeds'})[tr[0]] || 'something small'} in charity on it.</li>` : ''}
+      <li>Plant, water or care for its tree: ${T[0]} (${esc(T[1])}).</li>
+      <li>Leave food and water for birds; its bird is ${B[0]} (${esc(B[1])}).</li>
+      <li>Support its lord ${lord}: ${TAT_PL_REM[lord]}.</li></ul>
+     <button type="button" class="sky-btn vb-open" data-vbp="${n + 4}">📖 ${N[0]} in the vasiya book (page ${n + 4})</button><div class="vb-box"></div></div>`; };
+  return `<div class="section"><h3>Nakshatras to strengthen</h3>
+   <p class="lead">Tradition says a planet gives the results of the star it sits in, and your birth star shapes your mind and your dasas. So the stars below are the ones worth caring for: your own birth and lagna stars, the stars of your current and next period lords and your soul planet, and the stars that hold your weaker planets.</p>
+   <div class="rgrid">${stars.map(card).join('')}</div>
+   <p><b>Good star days to begin remedies or important work</b> (counted from your birth star): ${taraStars(good).join(', ')}. <b>Avoid starting new things on</b> ${taraStars(bad).join(', ')} (Vipat, Pratyak and Naidhana).</p>
+   <p class="note">The chip on each card is that star’s tara from your birth star. Star days come about every 27 days, when the Moon passes through the star. Traditional and untested; all practices are free and gentle. The book button opens your own copy of the vasiya book if you have stored it.</p></div>`;
+}
 function dasaLordScore(b) {
   const p = C.P[b], v = J.verdict(C, b), f = C.func[b], lagL = J.SIGN_LORD[C.lagna], why = [], warn = [];
   let sc = {good: 2, ok: 1, mixed: 0, bad: -2}[v[1]] || 0; why.push(`${v[0].toLowerCase()} in your chart`);
@@ -7686,6 +7801,8 @@ function tRemedies() {
    <div class="rgrid">${R.strengthen.map(s => pacifyCard(s.planet, s.why)).join('')}</div>
    <p class="note">The book gives mantras only in Devanagari to discourage mispronunciation. Learn them from a priest or a competent astrologer. With a stotra, devotion matters most. With a mantra, devotion and correct pronunciation both matter.</p></div>
   ${tamilDoshaHTML(R)}
+  ${nakStrengthHTML()}
+  ${meditationHTML()}
   <div class="section"><h3>Worship and fasting</h3><div class="rgrid">
    ${R.worship.map(w => `<div class="rcard"><div class="rh"><span class="rn">Worship ${w.planet}</span></div><p style="font-size:14px">${esc(w.why)}. Propitiate ${esc(J.PD[w.planet].deity)}, or read ${w.planet}’s 108 names daily.</p></div>`).join('')}
    ${R.fasting.map(f => `<div class="rcard"><div class="rh"><span class="rn">Fast on ${f.day}</span></div><p style="font-size:14px">${w2(f)}.</p></div>`).join('')}
@@ -8072,6 +8189,44 @@ function tatRemHTML(b, pe, fit) {
   if (fit[0] === 'neutral') return `<small class="muted">None needed. To support it anyway: ${TAT_REM.Ether.toLowerCase()}</small>`;
   return `<small><b>${fit[0] === 'clashing' ? 'Feed its ' : 'Lightly feed its '}${pe.toLowerCase()}:</b> ${TAT_REM[pe]} Also ${TAT_PL_REM[b]}.</small>`;
 }
+// element balance: traditional framework to strengthen a low element and calm an excess one (gentle, everyday practices)
+const TAT_BAL = {
+  Fire: {gift: 'drive, courage, leadership, quick decisions', over: 'anger, impatience, pride, burning out', planets: 'Sun and Mars', day: 'Sunday and Tuesday', dosha: 'pitta',
+    build: ['Set one clear goal each morning and finish it', 'Take on one small task a week that needs courage', 'Brisk exercise or a fast walk daily', '10 minutes of early-morning sunlight'],
+    calm: ['Pause and breathe before answering when angry', 'Use the energy in exercise or building something, not arguments', 'Cooling food and enough water; a calm evening wind-down']},
+  Water: {gift: 'care, loyalty, intuition, empathy', over: 'moodiness, holding on to hurt, worry, absorbing other people’s moods', planets: 'Moon and Venus', day: 'Monday and Friday', dosha: 'kapha',
+    build: ['Show care in small daily acts at home', 'Listen fully when someone talks to you', 'Quiet time near water or plants', 'Regular sleep and a calm evening routine'],
+    calm: ['Name your feelings in words or a few written lines', 'Keep moving: a daily walk stops feelings pooling', 'Limit comparison and worry; let old hurts go']},
+  Earth: {gift: 'patience, practical sense, reliability, money sense', over: 'rigidity, stubbornness, sluggishness, too much caution', planets: 'Mercury', day: 'Wednesday', dosha: 'kapha',
+    build: ['A simple monthly budget and savings plan', 'Fixed times for meals and sleep', 'Finish one task before starting the next', 'Gardening or walking barefoot on grass'],
+    calm: ['Try one new thing each week', 'Move the body daily', 'Change a routine slightly when you feel stuck']},
+  Air: {gift: 'communication, ideas, perspective, networking, adaptability', over: 'restlessness, overthinking, scattered plans, anxiety, light sleep', planets: 'Saturn (Rahu in later texts)', day: 'Saturday', dosha: 'vata',
+    build: ['Write 5 minutes each evening: what happened, what you felt, what you need', 'Raise one issue a week early, calmly and in words, before it builds up', 'Meet or message one person a week; share your work and what you know', 'Slow, gentle breathing (in for 4, out for 6) for a few minutes', 'Walk in fresh, open air'],
+    calm: ['Keep a fixed daily routine', 'Warm, cooked meals at regular times', 'One task at a time; less screen time before sleep']}
+};
+const TAT_LOW = {
+  Air: (hi) => hi.includes('Fire') && hi.includes('Water') ? 'Fire and water with no air is like steam: feelings and drive heat up inside with no outlet and then burst. Air (words, perspective, connection) is the release valve.' : 'Feelings or drive have little natural outlet. Air (words, perspective, connection) lets them out before they build up.',
+  Fire: () => 'Plenty of feeling or stability, but slow to start and to assert yourself. Fire (goals, action, courage) gets things moving.',
+  Water: () => 'Plenty of drive or ideas, but rest and feelings get neglected and others may find you distant. Water (care, rest, closeness) restores you.',
+  Earth: () => 'Energy and ideas, but plans do not always land. Earth (routine, budgets, follow-through) turns them into results.'
+};
+function tatBalanceHTML(B) {
+  const els = ['Fire', 'Earth', 'Air', 'Water'], n = e => B.sgn[e];
+  const lvl = c => c >= 4 ? ['strong', 'good'] : c >= 2 ? ['balanced', 'ok'] : c === 1 ? ['low', 'mixed'] : ['missing', 'bad'];
+  const hi = els.filter(e => n(e) >= 4), lo = els.filter(e => n(e) <= 1).sort((a, b) => n(a) - n(b));
+  const li = a => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
+  const rows = els.map(e => { const l = lvl(n(e)), T = TAT_BAL[e];
+    const what = l[0] === 'strong' ? `<b>Gift:</b> ${T.gift}.<br><b>Watch for:</b> ${T.over}.` : l[0] === 'balanced' ? `<b>Gift:</b> ${T.gift}.` : `<b>To build:</b> ${T.gift}.`;
+    const how = l[0] === 'strong' ? `<b>Keep it in balance:</b>${li(T.calm)}` : l[0] === 'balanced' ? '<small class="muted">Nothing special needed.</small>' : `<b>Build it:</b>${li(T.build)}`;
+    return `<tr><td>${TATTVA[e][0]} <b>${e}</b><br><small class="muted">${TATTVA[e][1]} · ${T.dosha}</small></td><td>${n(e)} of 10<br>${chip(l[0], l[1])}</td><td>${what}</td><td>${how}</td><td><small>${T.planets}<br>${T.day}</small></td></tr>`; }).join('');
+  const start = lo.length ? TAT_BAL[lo[0]].build.slice(0, 3) : [];
+  const calm = hi.length ? TAT_BAL[hi.sort((a, b) => n(b) - n(a))[0]].calm[0] : '';
+  return `<h4>Balancing your elements</h4>
+   <p>The traditional rule: a <b>strong</b> element is your natural gift, but too much of it shows its shadow side, so keep it steady; a <b>low or missing</b> element is a quality to build on purpose through daily habits. The element’s planets and their weekday are the traditional support (the planet remedies in the table above).</p>
+   ${lo.length ? `<p><b>Your pattern:</b> ${TAT_LOW[lo[0]](hi)}</p>` : '<p><b>Your elements are fairly even.</b> Keep your routines balanced; no element needs special building.</p>'}
+   <div class="tablewrap"><table class="ln-t"><thead><tr><th>Element</th><th>In your chart</th><th>What it means</th><th>What to do</th><th>Planets · day</th></tr></thead><tbody>${rows}</tbody></table></div>
+   ${start.length ? `<div class="rect-fit" style="display:block"><b>Start with three this month</b> (to build ${lo[0].toLowerCase()}):${li(start)}${calm ? `And to keep your strongest element steady: ${calm.charAt(0).toLowerCase() + calm.slice(1)}.` : ''}<br><small class="muted">Add more only once these feel natural.</small></div>` : ''}`;
+}
 function tattvaHTML() {
   const B = tattvaBalance(), tb = (e, n, tot) => `<div class="tat-bar"><span>${TATTVA[e][0]} ${e}</span><i style="width:${n/tot*100}%;background:${TATTVA[e][3] || '#b9a3e3'}"></i><b>${n}</b></div>`;
   const rows = J.PL.map(b => { const pe = PL_TATTVA[b], se = SIGN_TATTVA(C.P[b].sign), fit = TAT_FIT(pe, se);
@@ -8083,7 +8238,8 @@ function tattvaHTML() {
    <div class="tat-grid"><div><h4>Planets by their own element</h4>${['Fire', 'Earth', 'Air', 'Water', 'Ether'].map(e => tb(e, B.cnt[e], 9)).join('')}</div>
    <div><h4>Signs they sit in (with the lagna)</h4>${['Fire', 'Earth', 'Air', 'Water'].map(e => tb(e, B.sgn[e], 10)).join('')}</div></div>
    <p>Your chart leans to <b>${sgMost[0][0].toLowerCase()}</b> signs (${sgMost[0][1]} of 10)${sgLeast.length ? `, with no ${sgLeast.map(x => x.toLowerCase()).join(' or ')}` : ''}. In tradition, a strong element shows your natural style and a missing one a quality to build consciously.</p>
-   <p class="note">Classical attributions, traditional and untested. The same elements are used in Ayurveda (the three doshas) and in choosing remedies. The remedies here are free everyday habits that feed the planet’s element; they are not medical treatment.</p></div>`;
+   ${tatBalanceHTML(B)}
+   <p class="note">Classical attributions, traditional and untested. The same elements are used in Ayurveda (the three doshas) and in choosing remedies. The remedies and balancing practices here are free everyday habits; they are not medical treatment.</p></div>`;
 }
 function bhavaBalaHTML() {
   const B = bhavaBala(C), max = Math.max(...B.map(r => r.rupas)), r2 = x => (x/60).toFixed(2);
@@ -8158,6 +8314,39 @@ function vargaHouse(vc, h, what) {
   const word = mal && ADV.varga === 'd30' ? {strong: 'well protected', good: 'protected', mixed: 'some vulnerability', weak: 'vulnerable'}[v] : v;
   return `<li><b>${J.ORD(h)} house</b> (${esc(what)}): ${J.SIGNS[sg]}. Its lord <b style="color:${advCol(lord)}">${lord}</b> sits in the ${J.ORD(lh)}${ld ? `, ${ld}` : ''}. ${occ.length ? `Occupied by ${occ.map(b => `<b style="color:${advCol(b)}">${b}</b>${vDig(b, sg) ? ` (${vDig(b, sg)})` : ''}`).join(', ')}.` : 'No planets there.'} ${chip(word, cls)}</li>`;
 }
+// ---- D60 past-karma reading: compare each planet's D1 dignity with its D60 dignity (D60 lagna ignored: it changes every 1-2 minutes)
+const KARMA_PL = {Sun: 'father, authority, self-respect, government', Moon: 'mind, mother, emotional peace', Mars: 'courage, anger, brothers, land, conflict',
+  Mercury: 'learning, speech, business, skill', Jupiter: 'wisdom, teachers, children, protection, dharma', Venus: 'marriage, comforts, money through others, art', Saturn: 'work, duty, patience, servants and the elderly, delays'};
+const KARMA_WAY = {Sun: 'Respect your father and elders, and act with integrity where you hold any authority.', Moon: 'Care for your mother and keep your mind calm; do not carry hurt silently.',
+  Mars: 'Turn anger into action: exercise, build things, and pause before answering when provoked.', Mercury: 'Learn steadily, speak truthfully and keep your word in business.',
+  Jupiter: 'Respect teachers and elders and accept help when it comes; share what you know.', Venus: 'Treat your spouse as a partner, keep your home pleasant and be fair in money shared with others.',
+  Saturn: 'Work honestly and patiently, keep promises at work, and serve workers, the poor and the elderly.'};
+function d60KarmaHTML() {
+  if (!C || !C.inp) return '';
+  const V = J.vargaChart(C, 'd60'), alt = [-10, 10].map(m => J.vargaChart(J.computeChart({...C.inp, utcMs: C.inp.utcMs + m * 60e3}), 'd60'));
+  const rows = J.SEVEN.map(b => {
+    const d1 = vrankDig(b, C.P[b].sign), d60 = vrankDig(b, V.P[b]), firm = alt.every(a => a.P[b] === V.P[b]);
+    const g1 = d1[1] >= 1, w1 = d1[1] < 0, g60 = d60[1] >= 1, w60 = d60[1] < 0;
+    const k = d60[1] <= -4 ? ['main karmic burden', 'bad', 'Its root is weak: this area carries a debt from the past that is worked off through effort in this life.']
+      : g1 && g60 ? ['earned blessing', 'good', 'Strong on the surface and supported underneath: a real, lasting blessing.']
+      : w1 && g60 ? ['hidden support', 'good', 'Weak on the surface but good karma underneath: it turns out better than the main chart suggests.']
+      : g1 && w60 ? ['surface strength, karmic test', 'mixed', 'Strong on the surface but uneasy underneath: the strength is real, and this is where life tests you.']
+      : w1 && w60 ? ['karmic debt', 'bad', 'Uneasy on the surface and underneath: steady, honest effort here clears it over time.']
+      : d60[1] >= 3 ? ['good karma', 'good', 'Comfortable at the root: support arrives in this area.'] : ['neutral', 'ok', 'Nothing strongly marked either way.'];
+    const rules = (C.P[b].lordOf || []).map(h => `${J.ORD(h)} (${HOUSE_SHORT[h]})`).join(' and ');
+    return {b, d1, d60, firm, k, rules};
+  });
+  const tag = d => `${d[2] ? d[2] + ' ' : ''}${d[0]}`;
+  const burden = rows.filter(r => ['main karmic burden', 'karmic debt'].includes(r.k[0])), bless = rows.filter(r => ['earned blessing', 'hidden support', 'good karma'].includes(r.k[0]));
+  return `<div class="section"><h3>D60 and past karma</h3>
+   <p>Parashara gave the D60 (shashtiamsa) more weight than any other divisional chart: it shows whether a planet’s strength is earned from past karma or only on the surface. Its <b>lagna changes every one to two minutes</b>, so no birth record is exact enough for it, and this reading <b>ignores the D60 lagna and houses</b>. It compares only the sign each planet sits in, in your main chart and in the D60.</p>
+   <div class="tablewrap"><table class="remtab"><thead><tr><th>Planet</th><th>Main chart (surface)</th><th>D60 (karmic root)</th><th>Reading</th><th>What it touches</th><th>How to work with it</th></tr></thead><tbody>
+   ${rows.map(r => `<tr><td><b style="color:${advCol(r.b)}">${r.b}</b></td><td>${J.SIGNS[C.P[r.b].sign]}<br><small>${tag(r.d1)}</small></td><td>${J.SIGNS[V.P[r.b]]}<br><small>${tag(r.d60)}</small>${r.firm ? '' : '<br><small class="muted">⚠ changes within 10 min of your time</small>'}</td>
+     <td>${chip(r.k[0], r.k[1])}<br><small>${r.k[2]}</small></td><td><small>${KARMA_PL[r.b]}${r.rules ? `; rules your ${r.rules}` : ''}</small></td><td><small>${KARMA_WAY[r.b]}</small></td></tr>`).join('')}
+   </tbody></table></div>
+   <p><b>In short:</b> ${burden.length ? `the karma to work through is around <b>${burden.map(r => r.b).join(' and ')}</b> (${burden.map(r => KARMA_PL[r.b].split(',')[0]).join('; ')})` : 'no planet carries a marked karmic debt'}${bless.length ? `, and the protection you carry comes through <b>${bless.map(r => r.b).join(' and ')}</b>` : ''}. A mixed D60 is normal: it shows what to work on, not a punishment.</p>
+   <p class="note">Simplified: uses sign dignity only (exalted, own, friend, neutral, enemy, debilitated). The 60 shashtiamsa deities and the curse readings some astrologers attach to the D60 are not used: they need an exact birth time and are not helpful. Traditional and untested.</p></div>`;
+}
 // ---- chart strength ranking (D1–D10 available in the app)
 const VRANK_LIST = ['d1', 'd2', 'd3', 'd4', 'd7', 'd9', 'd10'];
 const VRANK_HOUSE = {d2: 2, d3: 3, d4: 4, d7: 5, d9: 7, d10: 10}; // the matching house in the main chart (D1)
@@ -8223,7 +8412,7 @@ function advVargas() {
    <div class="adv-two">${miniChart(vc.L, vc.P, v.toUpperCase() + ' ' + nm, sig)}
     <div><h4>${v.toUpperCase()} ${nm}: ${esc(sig)}</h4>${body}
      <p class="note">Birth-time sensitivity: this chart’s lagna stays in ${J.SIGNS[vc.L]} if the true birth time is between <b>${back.toFixed(0)} min earlier</b> and <b>${fwd.toFixed(0)} min later</b> than entered. ${chip(sens === 'good' ? 'reliable' : sens === 'mixed' ? 'check the time' : 'time-critical', sens)}</p></div></div></div>
-   <div class="section"><h3>Strength across the vargas</h3><p>A planet that is exalted (▲) or in its own sign (★) in many divisional charts gives steady results; one debilitated (▼) in several needs support.</p>${tbl}</div>${vargaRankHTML()}`;
+   <div class="section"><h3>Strength across the vargas</h3><p>A planet that is exalted (▲) or in its own sign (★) in many divisional charts gives steady results; one debilitated (▼) in several needs support.</p>${tbl}</div>${vargaRankHTML()}${d60KarmaHTML()}`;
 }
 
 // ---- 8. KP
