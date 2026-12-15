@@ -7361,6 +7361,35 @@ function meditationHTML() {
    <p><b>Methods to avoid:</b> holding or stopping the breath on purpose, moving or spinning until exhausted, staring without blinking, pressing the eyes and ears or closing the openings of the head, and the pin-piercing method. They involve strain and can bring dizziness or strong reactions. Keep to gentle methods; if you feel unwell during practice, stop, and check with a doctor before trying anything intense.</p>
    <p class="note">Chapter and sutra numbers follow Osho’s <i>The Book of Secrets</i>, volume 1. Traditional practice, not medical treatment.</p></div>`;
 }
+// ---------- which stars to do vasya for, and what each brings (chart-based; the book itself names only the birth star) ----------
+const VASYA_GOAL = {birth: ['Your birth star', 'peace of mind, overall well-being and support for all your dasa periods'],
+  period: ['Your current period', 'smoother results in your running mahadasa'], health: ['Health and body', 'strength, recovery and protection of the body'],
+  career: ['Career', 'progress, recognition and support at work'], wealth: ['Money and family', 'steady savings and family money'],
+  gains: ['Gains', 'income, gains and fulfilment of wishes'], home: ['Home and property', 'home, property, vehicles and peace at home'],
+  marriage: ['Marriage', 'harmony and support in marriage'], children: ['Children', 'your children’s well-being and studies']};
+function vasyaPickHTML() {
+  if (!C) return '';
+  const lordOfH = h => J.SIGN_LORD[(C.lagna + h - 1) % 12], M = new Map(), add = (n, g) => { if (!M.has(n)) M.set(n, []); if (!M.get(n).includes(g)) M.get(n).push(g); };
+  add(C.P.Moon.nak, 'birth'); if (C.cur) add(C.P[C.cur.md.lord].nak, 'period');
+  [[1, 'health'], [10, 'career'], [2, 'wealth'], [11, 'gains'], [4, 'home'], [7, 'marriage'], [5, 'children']].forEach(([h, g]) => add(C.P[lordOfH(h)].nak, g));
+  const stars = [...M.keys()], next = nakNextDays(stars);
+  const rank = n => M.get(n).includes('birth') ? 0 : M.get(n).includes('period') ? 1 : 2;
+  stars.sort((a, b) => rank(a) - rank(b) || M.get(b).length - M.get(a).length);
+  const rows = stars.map(n => { const g = M.get(n), tr = skyTara(n), N = J.NAKS[n][0];
+    const pr = rank(n) === 0 ? chip('main: the book’s own rule', 'good') : rank(n) === 1 ? chip('next priority', 'ok') : chip('for a goal', 'mixed');
+    const why = g.map(k => k === 'birth' ? 'your birth star' : k === 'period' ? `star of ${C.cur.md.lord}, your current mahadasa lord` : `star of your ${({health: 'lagna', career: '10th', wealth: '2nd', gains: '11th', home: '4th', marriage: '7th', children: '5th'})[k]} lord (${lordOfH(({health: 1, career: 10, wealth: 2, gains: 11, home: 4, marriage: 7, children: 5})[k])})`);
+    return `<tr><td><b>${N}</b><br>${pr}<br><small class="muted">tara: ${tr[0]}</small></td>
+     <td>${g.map(k => `<b>${VASYA_GOAL[k][0]}</b>`).join(', ')}<br><small>${why.join('; ')}</small></td>
+     <td><small><b>Traditional benefit:</b> ${g.map(k => VASYA_GOAL[k][1]).join('; ')}.<br><b>What its prayer asks:</b> ${esc(VB_GIST[n])}</small></td>
+     <td><small>${next[n] ? J.fmt(next[n]) : '—'}${tr[2] < 0 ? `<br>⚠ ${tr[0]} tara: care-only day, give ${({Vipat: 'a little jaggery', Pratyak: 'a little salt', Naidhana: 'sesame seeds'})[tr[0]] || 'something small'} in charity` : ''}</small></td>
+     <td><button type="button" class="sky-btn vb-open" data-vbp="${n + 4}">📖 page ${n + 4}</button><div class="vb-box"></div></td></tr>`; }).join('');
+  const bs = J.NAKS[C.P.Moon.nak][0];
+  return `<div class="section"><h3>Vasya: which stars to worship, and what each brings</h3>
+   <p class="lead">The vasiya book’s own rule is simple: <b>each person does the practice for their own birth star</b>, and their star blesses them. For you that is <b>${bs}</b>, so start there. The other stars below are my chart-based additions, not from the book: in tradition, the star where a house lord sits carries that house’s results, so worshipping it on its star day supports that area of life.</p>
+   <div class="tablewrap"><table class="remtab"><thead><tr><th>Star</th><th>For you</th><th>Benefit</th><th>Next star day</th><th>Book</th></tr></thead><tbody>${rows}</tbody></table></div>
+   <p><b>How to begin:</b> do ${bs} on every ${bs} day for a few months, using the method in the fold-out panel on your birth-star card. Add one goal star at a time, on its own star day, only once the first practice feels settled.</p>
+   <p class="note">⚠ From the book and tradition only, not tested. Benefits are traditional hopes, not promises. The prayers ask only for grace, protection and well-being; nothing in them aims to harm or control anyone.</p></div>`;
+}
 function nakStrengthHTML() {
   if (!C) return '';
   const S = new Map(), add = (n, role, why) => { if (!S.has(n)) S.set(n, []); S.get(n).push([role, why]); };
@@ -7802,6 +7831,7 @@ function tRemedies() {
    <p class="note">The book gives mantras only in Devanagari to discourage mispronunciation. Learn them from a priest or a competent astrologer. With a stotra, devotion matters most. With a mantra, devotion and correct pronunciation both matter.</p></div>
   ${tamilDoshaHTML(R)}
   ${nakStrengthHTML()}
+  ${vasyaPickHTML()}
   ${meditationHTML()}
   <div class="section"><h3>Worship and fasting</h3><div class="rgrid">
    ${R.worship.map(w => `<div class="rcard"><div class="rh"><span class="rn">Worship ${w.planet}</span></div><p style="font-size:14px">${esc(w.why)}. Propitiate ${esc(J.PD[w.planet].deity)}, or read ${w.planet}’s 108 names daily.</p></div>`).join('')}
